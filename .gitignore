@@ -4,8 +4,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Sample data, development fixtures, and build output
-/tests/
+# Sample data and build output
+
 *.in
 *.out
 *.o
