@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>cfast commands</title>
+  <meta name="description" content="Every cfast command and option: run saved samples, listen for Competitive Companion, create files, add custom cases and clean up.">
+  <meta name="theme-color" content="#ffc933">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="cfast commands">
+  <meta property="og:description" content="Every cfast command and option: run saved samples, listen for Competitive Companion, create files, add custom cases and clean up.">
+  <meta property="og:url" content="https://cfast.vercel.app/commands.html">
+  <meta property="og:image" content="https://cfast.vercel.app/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://cfast.vercel.app/commands.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/guide.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/programs.js">
+  <link rel="modulepreload" href="js/runs.js">
+  <link rel="modulepreload" href="js/ansi.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html#samples">How it works</a>
+      <a href="commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="commands">
+    <section class="guide" data-section data-tone="light">
+      <div class="stand" data-stand><noscript><img src="assets/console.webp" alt="The cfast test console" width="1600" height="1100"></noscript></div>
+      <div class="column">
+        <header class="top">
+          <h1>Every command</h1>
+          <p class="lead">The screen shows what each one prints. In your terminal, <code>cfast --help</code> has the short version.</p>
+        </header>
+        <section id="run" data-stop="c-run">
+          <h2>Test your code</h2>
+          <p>Compiles with <code>g++ -std=c++20 -O2 -Wall -DLOCAL</code>, then runs every saved sample and custom case in a fresh process.</p>
+          <dl class="usage">
+            <div><dt><code>cfast</code></dt><dd>Test the <code>.cpp</code> you saved last in this folder.</dd></div>
+            <div><dt><code>cfast 1A</code></dt><dd>Test <code>1A.cpp</code>. The file name is the problem: <code>1234B1.cpp</code> and <code>gym102001A.cpp</code> work too.</dd></div>
+            <div><dt><code>cfast run main.cpp --problem 1A</code></dt><dd>Test a file with any other name.</dd></div>
+            <div><dt><code>--timeout 2</code></dt><dd>Use this CPU limit, in seconds, instead of the problem’s.</dd></div>
+            <div><dt><code>--memory 256</code></dt><dd>Use this memory cap, in MiB, instead of the problem’s. The smallest is 16.</dd></div>
+            <div><dt><code>--eps 1e-6</code></dt><dd>Accept decimals within this absolute or relative error.</dd></div>
+          </dl>
+          <p class="note">If a problem has no saved limits, cfast uses 5 CPU seconds and 256 MiB.</p>
+        </section>
+        <section id="listen" data-stop="c-listen">
+          <h2>Import samples</h2>
+          <p>Waits for Competitive Companion and saves each problem you send: its samples, time limit and memory limit. Press Control C to stop it.</p>
+          <dl class="usage">
+            <div><dt><code>cfast listen</code></dt><dd>Listen on port 27121, on this machine only.</dd></div>
+            <div><dt><code>cfast listen --port 27122</code></dt><dd>Listen on another port. Change the extension to match.</dd></div>
+          </dl>
+          <p class="note">Importing a problem again replaces its samples and keeps your custom cases.</p>
+        </section>
+        <section id="new" data-stop="c-new">
+          <h2>Start a file</h2>
+          <p>Copies your template into the current folder.</p>
+          <dl class="usage">
+            <div><dt><code>cfast new 1A</code></dt><dd>Create <code>1A.cpp</code>. If it exists already, nothing changes.</dd></div>
+          </dl>
+          <p class="note">Your own template goes in <code>~/.cf/template.cpp</code>.</p>
+        </section>
+        <section id="add" data-stop="c-add">
+          <h2>Add your own case</h2>
+          <p>Saves an input and its expected output, which then run with the samples every time.</p>
+          <dl class="usage">
+            <div><dt><code>cfast add 1A</code></dt><dd>Open both files in your editor.</dd></div>
+            <div><dt><code>cfast add 1A --input in.txt --output out.txt</code></dt><dd>Take them from two files.</dd></div>
+            <div><dt><code>EDITOR='subl -w' cfast add 1A</code></dt><dd>Choose the editor. It has to wait until you close the files.</dd></div>
+          </dl>
+          <p class="note">Leave out the problem to use your latest file’s name.</p>
+        </section>
+        <section id="clean" data-stop="c-clean">
+          <h2>Clean up</h2>
+          <p>Lists what it would delete. Nothing goes until you add <code>--yes</code>, and your solutions are never touched.</p>
+          <dl class="usage">
+            <div><dt><code>cfast clean</code></dt><dd>Preview samples you haven’t used for 30 days.</dd></div>
+            <div><dt><code>cfast clean --yes</code></dt><dd>Delete them.</dd></div>
+            <div><dt><code>cfast clean --older-than 90 --yes</code></dt><dd>Choose a different number of days.</dd></div>
+            <div><dt><code>cfast clean 1A --yes</code></dt><dd>Delete one problem’s samples.</dd></div>
+            <div><dt><code>cfast clean --all --samples-only --yes</code></dt><dd>Delete every sample, but keep custom cases and limits.</dd></div>
+            <div><dt><code>cfast clean --all --yes</code></dt><dd>Delete everything saved, <strong>including your custom cases</strong>.</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="solid dark upkeep" data-tone="dark" data-seam="#000000" aria-labelledby="fine-title">
+      <h2 id="fine-title">Good to know</h2>
+      <dl class="errors">
+        <div><dt>Exit status</dt><dd><code>0</code> when everything passed, <code>1</code> when a test failed or something is missing, and <code>2</code> when the options don’t make sense. That makes it easy to use in a script.</dd></div>
+        <div><dt>Colour</dt><dd>On in a terminal and off when piped. Add <code>--color always</code> or <code>--color never</code>, or set <code>NO_COLOR=1</code>.</dd></div>
+        <div><dt>Where things live</dt><dd>Samples are in <code>~/.cf/tests/1A/</code> and your own cases are in its <code>custom</code> folder. Compiled programs and their output are deleted after each run.</dd></div>
+        <div><dt>Your code</dt><dd>cfast is for programs you wrote yourself. It limits time, memory and output, but it isn’t a sandbox for untrusted code.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="commands.html">Commands</a>
+      <a href="install.html">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>

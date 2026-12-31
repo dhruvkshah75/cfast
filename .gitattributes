@@ -6,3 +6,6 @@
 # Ensure the website directory is not treated as vendored or documentation
 website/** linguist-vendored=false
 website/** linguist-documentation=false
+
+# Third-party libraries shipped with the website are not this project's code
+website/dist/vendor/** linguist-vendored=true

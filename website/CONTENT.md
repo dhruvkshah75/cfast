@@ -1,64 +1,68 @@
-# Product facts for the landing page
+# Content and design notes
 
-Source: the repository README, `cf.py`, and `install.sh`. This document separates
-the CLI's actual behavior from illustrative website demonstrations.
+Source of truth: the repository README, `cf.py`, and `install.sh`. This file
+records what the site may claim and why it looks the way it does.
 
-## What visitors need to understand
+## Who it is for
 
-cfast imports Codeforces samples through Competitive Companion, compiles C++20
-solutions, and runs all saved cases with one shell command from the user's
-solution directory. It supports a workflow with Sublime Text or any other editor.
+C++ competitive programmers on Linux or WSL who solve in their own editor. The
+one thing the site wants them to do is install the tool.
 
-The page's primary conversion is reaching the installation instructions.
-The visual proof is an explicitly illustrative terminal demonstration, backed
-by links to the source and documentation rather than invented social proof.
+## Facts, in order of importance
 
-## Important details, in order
+1. Bare `cfast` compiles and tests the most recently saved `.cpp` in the current
+   folder. That is six keystrokes including Enter, which is the headline.
+2. `cfast listen` receives samples and limits from Competitive Companion on port
+   27121. It accepts connections only from the same machine.
+3. Solutions stay in the user's folders. Samples and custom cases live under
+   `~/.cf/tests/<ID>/`. Compiled programs are deleted after each run.
+4. Each test shows got and expected output, CPU time, wall time and peak memory,
+   on passes as well as failures. Debug output is separate from checked output.
+5. Verdicts are OK, WA, TLE, MLE, RE and OLE. A compile error stops the run.
+6. Limits come from the problem and can be overridden. The memory limit is a hard
+   cap on address space, so a program that asks for too much normally fails to
+   allocate and is reported as RE with an explanation. The site shows that real
+   result and doesn't invent an MLE one.
+7. Custom cases survive importing a problem again. Cleanup only previews until
+   `--yes`. A full reset also deletes custom cases.
+8. It needs Linux or WSL, Python 3.10+, a C++20 `g++`, GNU time, prlimit and Git.
+   Saved cases run offline.
+9. Interactive problems, file input and output, and special checkers are not
+   supported. Passing locally doesn't guarantee acceptance.
 
-1. Run `cfast <ID>` to compile and check saved cases. Bare `cfast` chooses the
-   most recently modified C++ file in the current directory.
-2. Run `cfast listen`, set Companion's custom port to 27121, and click its plus
-   button on a Codeforces problem to import samples and limits.
-3. Solutions stay in the user's folders. Downloaded samples and custom cases
-   live under `~/.cf/tests/<ID>/`. Temporary execution files are removed.
-4. Results include output comparison, CPU time, wall time, peak RSS, and verdicts
-   OK, WA, TLE, MLE, RE, and OLE. Compilation failures stop before testing.
-5. Got and expected are plain white terminal text, on both passes and failures.
-   Debug output stays separate from stdout; locations use filename and line.
-6. Imported problem limits can be overridden. The Linux memory cap applies to
-   address space, not just RSS, and can be stricter than the remote judge.
-   CPU enforcement has whole-second granularity and a separate wall guard.
-7. Custom cases survive imports. Cleanup previews by default. A full reset also
-   removes custom cases; sample-only cleanup preserves them.
-8. The local tool requires Linux, Python 3.10+, C++20 g++, GNU time, prlimit,
-   Git, and network access during installation. Saved-case runs work offline.
-9. Interactive problems, file I/O, and special checkers are unsupported.
-   Local samples do not represent hidden tests or guarantee acceptance.
-10. Source, installation instructions, issue reporting, and restoration guidance
-    are available in the GitHub repository.
+No license, testimonials, user counts, benchmarks or exact judge parity are
+claimed. The repository doesn't currently contain a license.
 
-## Page outline
+## The running example
 
-Hero and verdict demo → compatibility → workflow benefits and real C++ example
-→ animated benefit statement → three-step daily workflow → installation and
-Companion setup → command reference → six practical FAQs → final install action.
+Problem 1A, Theatre Square. Its sample passes with `int`, and a billion by a
+billion overflows, which makes the case for custom tests with a bug most readers
+have met. Ratings on the cartridges are from the Codeforces problemset.
 
-The layout is a classic product demonstration with editorial sections. It uses
-a warm light canvas for reading, dark terminal surfaces for product output,
-orange actions, and one primary CTA: “Install cfast”. Geist is the body and
-display typeface; Geist Mono is reserved for code and numeric output.
+## Landing page
 
-## Motion and accessibility
+Hero with a live run, then a tour where each section is one part of the console:
+importing samples, your own file, every way a run can end, limits, debug output,
+and the overflow story. Then the five commands, a short install, questions, and
+a closing call to install.
 
-Terminal lines enter in reading order when explicitly replayed. Sections reveal
-once, with a separate word-by-word benefit statement. Mobile navigation uses a
-full-height panel, keyboard focus management, and an Escape action. Both tab
-groups support arrow keys and Home/End. Reduced motion removes movement and
-reveals the statement immediately. The default HTML remains readable without JS.
+## Design
 
-## Search
+- **One object.** The console carries the page. There are no icons, cards or
+  decorative gradients around it.
+- **Colour is state.** Amber `#ffc933` is waiting, mint `#b9efcd` passed, blush
+  `#ffc9bf` failed. Everything else is black and white. Cartridges use the
+  Codeforces rank colours.
+- **Type.** Special Gothic Expanded One for headings and keycaps, Special Gothic
+  for text, Spline Sans Mono for code and the screen.
+- **Buttons are keys.** They have a thick lower edge and sink when pressed.
+- **Terminal cells.** Anything that changes the page does it in character cells:
+  a result spreads from the Enter key, pages wipe and print, and section edges
+  break up as they arrive.
+- **Motion answers the visitor.** One run plays by itself when the landing page
+  opens. After that, things move because of scrolling, typing or a click.
 
-Evergreen, indexable product page. Title: “cfast — Codeforces samples, one
-terminal command”. The description names the platform, language, import flow,
-and output/resource checking. There are no unverified ratings or search schema
-claims. Legal and missing-page documents are not indexed.
+## Voice
+
+Plain and direct, second person, sentence case. Say what happens, not how good it
+is. Buttons name the action, and errors say how to fix the problem.

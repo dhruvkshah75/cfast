@@ -1,8 +1,9 @@
-# cfast landing page
+# cfast website
 
-A responsive, static product page for the cfast CLI. It has no build step,
-framework, package installation, analytics, or backend. The CLI is independent
-of this directory.
+The product site for the cfast CLI: a landing page, an install guide, a command
+reference, and the privacy, usage and missing pages. It is static HTML, CSS and
+JavaScript with no build step, framework, analytics or backend, and it is
+independent of the CLI.
 
 ## Preview
 
@@ -12,22 +13,102 @@ From the repository root:
 python3 -m http.server 4173 --bind 127.0.0.1 --directory website/dist
 ```
 
-Open `http://127.0.0.1:4173/`. Serve over HTTPS when publishing so the copy
-buttons can use the Clipboard API. On an unsupported browser, they select the
-commands and explain how to copy manually.
+Open `http://127.0.0.1:4173/`. The scripts are ES modules, so the files have to
+be served; opening them from disk won't work. Copy buttons need HTTPS or
+localhost, and select the text instead when the clipboard is unavailable.
+
+## The idea
+
+The site is built around one object made for it: a desk console that does what
+cfast does. Every part stands for a feature.
+
+| Part | Feature |
+| --- | --- |
+| Six keys, `c` `f` `a` `s` `t` and Enter | Bare `cfast` tests the latest file |
+| Cartridge | Your `.cpp`, coloured by Codeforces rating |
+| Cards and tray | Saved samples and custom cases |
+| Screen | What the terminal prints |
+| Dials | CPU time and memory against the problem's limits |
+| Lamps | One per test |
+| Strip | `stderr`, kept apart from the checked output |
+
+Colour means the state of a run and nothing else: amber is waiting, mint is
+passed, blush is failed.
+
+Everything the screen prints was recorded from the real CLI. Don't edit it by
+hand; see [Recording output](#recording-output).
 
 ## Files
 
-- `dist/index.html`: product page and real installation instructions.
-- `dist/styles.css`: responsive layout, typography, and reduced motion styles.
-- `dist/app.js`: example verdicts, command tabs, copy controls, mobile navigation,
-  and IntersectionObserver reveals.
-- `dist/privacy.html`, `dist/terms.html`: factual privacy and usage notes.
-- `dist/404.html`: custom missing page.
-- `dist/assets/`: self-hosted Geist fonts, their OFL licenses, favicon, and social
-  preview image.
-- `CONTENT.md`: extracted product facts and page strategy.
-- `.openai/hosting.json`: private Sites hosting configuration.
+```text
+dist/
+  index.html install.html commands.html privacy.html terms.html 404.html
+  styles.css
+  js/main.js        entry: header, copy buttons, motion setting, loading order
+  js/home.js        landing page: which section runs what on the console
+  js/guide.js       the other pages
+  js/router.js      page changes without a reload
+  js/cells.js       p5.js: result flood, page curtain, section edges
+  js/programs.js    the example solutions, problems and ratings
+  js/runs.js        recorded output, colour codes included
+  js/ansi.js        reads that output
+  js/stage/         Three.js: machine (model), player (movement), stage
+                    (camera and scroll), screen, light
+  vendor/           trimmed Three.js and p5.js, with their licenses
+  assets/           fonts with licenses, console picture, favicon, social image
+vendor/             entry files and script that rebuild dist/vendor
+CONTENT.md          product facts, page outline and design notes
+```
+
+## How it fits together
+
+- **Loading.** HTML, CSS, fonts and the small scripts come first (about 110 KB
+  compressed). Three.js follows, then p5.js.
+- **Layout drives the 3D.** An element with `data-stand` says where the console
+  sits, `data-shot` names a camera shot from `SHOTS` in `stage.js`, and
+  `data-stop` marks text that moves the camera to another shot as it scrolls.
+  The console keeps clear of whichever side the text is on.
+- **Drawing on demand.** Nothing is drawn unless something moved, and the
+  resolution drops if the device can't keep up.
+- **Page changes.** `router.js` swaps `<main>` and keeps the console alive, so it
+  glides to its next position while p5.js wipes the page in terminal cells and
+  types the new heading in place. Links are ordinary links: if anything fails,
+  the browser loads the page normally.
+- **Fallbacks.** Without JavaScript the pages are complete, with a picture of the
+  console. Without WebGL the same picture is used. With reduced motion, or
+  *Pause motion* in the footer, runs show their result at once and pages change
+  instantly.
+
+To add a page, copy an existing one, set `data-page` on `<main>`, and export a
+controller with that name from `guide.js` if the console should do something.
+
+## Recording output
+
+The examples use problem 1A with the programs in `programs.js`. To refresh them,
+install cfast, import 1A, and save the output with its colours from
+`/home/you/cf`:
+
+```bash
+cfast --color always > ok.ansi
+```
+
+Paste the result into `runs.js`, writing the escape character as `\x1b`. Line
+numbers shown on the landing page must match the recorded debug output.
+
+## Updating Three.js or p5.js
+
+`dist/vendor` holds only the parts of each library the site uses. To change a
+version or use another part, edit `vendor/*-entry.js` and run, from an empty
+folder:
+
+```bash
+npm install three@0.188.0 p5@2.4.0 esbuild
+node /path/to/cfast/website/vendor/build.mjs
+```
+
+The files are named by version because they are cached for a year. The build
+replaces p5's error-message module, which otherwise downloads translations from
+a public CDN on every visit.
 
 ## Hosting
 
@@ -36,9 +117,10 @@ commands and explain how to copy manually.
 Production: [cfast.vercel.app](https://cfast.vercel.app).
 
 The repository root contains `vercel.json`. It serves `website/dist/` as a
-static site, with no install or build command. No Python server or Node.js
-application is deployed. `.vercelignore` limits CLI uploads to the static page
-and deployment configuration.
+static site, with no install or build command, and sets long cache times for the
+versioned libraries and fonts. No Python server or Node.js application is
+deployed. `.vercelignore` limits CLI uploads to the static site and deployment
+configuration.
 
 For a new Vercel import, choose the `dhruvkshah75/cfast` GitHub repository,
 keep **Root Directory** at the repository root, and use the **Other** framework
@@ -62,35 +144,19 @@ pages automatically.
 ### Other static hosts
 
 Publish `website/dist/` with any static host. Configure its custom 404 document
-as `404.html` where supported. No client-side router or catch-all fallback is
-needed. Before moving domains, update the canonical URL, social metadata,
-`robots.txt`, and `sitemap.xml` to the production origin. The current Sites
-preview is private; public access is a separate hosting setting.
+as `404.html` where supported; that page uses root-relative paths, so serve the
+site from the root of a domain. No catch-all rewrite is needed. Before moving
+domains, update the canonical URLs, social metadata, `robots.txt`, and
+`sitemap.xml`. The current Sites preview is private; public access is a separate
+hosting setting.
 
-## Content assumptions
-
-- Audience: C++ competitive programmers using Linux and a local editor.
-- Primary action: install the existing CLI. There is no signup or mailing list.
-- The repository README and implementation define product behavior.
-- Terminal timings are explicitly illustrative, not benchmark claims. Demo
-  controls do not compile, execute, or upload code in the browser.
-- No license, testimonials, user counts, pricing, or exact online judge parity
-  is asserted. The source repository does not currently contain a license.
-- Installation commands use the documented `~/dev/cfast` path. An existing
-  checkout at that path should be updated instead of cloning over it.
-- The site itself uses no cookies, analytics, third party fonts, or tracking.
-  Hosting providers and outbound links have their own policies.
-
-## Verification
-
-The local development suite is intentionally ignored by Git, following this
-repository's policy:
+## Checks
 
 ```bash
-python3 -m unittest discover -s tests -v
-node --check website/dist/app.js
+for file in website/dist/js/*.js website/dist/js/stage/*.js; do node --check "$file"; done
 ```
 
-Also check the page at desktop, tablet, 390px, and 320px widths; use the verdict
-and command tabs, copy buttons, FAQ disclosures, and mobile menu with a keyboard.
-Enable reduced motion and confirm the content remains visible.
+Then look at each page at desktop, tablet, 390px and 320px widths. Try the
+console with a keyboard and by touch, move between pages with links and the back
+button, and repeat with reduced motion on, with JavaScript off, and with WebGL
+disabled.

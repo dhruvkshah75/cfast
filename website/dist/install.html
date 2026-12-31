@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Install cfast</title>
+  <meta name="description" content="Install cfast on Linux or WSL: get the tools, clone the repository, run the installer and connect Competitive Companion. Includes fixes for common errors.">
+  <meta name="theme-color" content="#ffc933">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Install cfast">
+  <meta property="og:description" content="Install cfast on Linux or WSL: get the tools, clone the repository, run the installer and connect Competitive Companion. Includes fixes for common errors.">
+  <meta property="og:url" content="https://cfast.vercel.app/install.html">
+  <meta property="og:image" content="https://cfast.vercel.app/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://cfast.vercel.app/install.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/guide.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/programs.js">
+  <link rel="modulepreload" href="js/runs.js">
+  <link rel="modulepreload" href="js/ansi.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html#samples">How it works</a>
+      <a href="commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="install">
+    <section class="guide" data-section data-tone="light">
+      <div class="stand" data-stand><noscript><img src="assets/console.webp" alt="The cfast test console" width="1600" height="1100"></noscript></div>
+      <div class="column">
+        <header class="top">
+          <h1>Install cfast</h1>
+          <p class="lead">Four steps, and you only do them once.</p>
+        </header>
+        <ol class="steps">
+          <li data-step data-stop="install">
+            <h2>Get the tools</h2>
+            <p>You need Linux or WSL, Python 3.10 or newer, a <code>g++</code> that supports C++20, Git, GNU <code>time</code> and <code>prlimit</code>. On Ubuntu or Debian, one line covers it:</p>
+            <div class="copy"><pre class="term"><code id="tools">sudo apt install python3 python3-venv g++ git time util-linux</code></pre><button type="button" data-copy="tools">Copy</button></div>
+            <p class="note">On another distribution, install the equivalent packages.</p>
+          </li>
+          <li data-step data-stop="install">
+            <h2>Clone it and run the installer</h2>
+            <div class="copy"><pre class="term"><code id="clone">mkdir -p ~/dev
+git clone https://github.com/dhruvkshah75/cfast.git ~/dev/cfast
+cd ~/dev/cfast
+./install.sh</code></pre><button type="button" data-copy="clone">Copy</button></div>
+            <p>The installer sets up a private Python environment inside the folder and links <code>~/.local/bin/cfast</code> to it. Your system Python and shell settings stay as they are. Keep the folder in place, and run the installer again if you move it.</p>
+          </li>
+          <li data-step data-stop="install">
+            <h2>Connect your browser</h2>
+            <p>Add <a href="https://github.com/jmerle/competitive-companion#installation">Competitive Companion</a> to Chrome or Firefox and put <code>27121</code> under <strong>Custom ports</strong> in its settings. Then start the listener in a spare terminal:</p>
+            <div class="copy"><pre class="term"><code id="listen">cfast listen</code></pre><button type="button" data-copy="listen">Copy</button></div>
+            <p class="note">It only accepts connections from your own machine. To use a different port, run <code>cfast listen --port 27122</code> and change the extension to match.</p>
+          </li>
+          <li data-step data-stop="installed">
+            <h2>Run your first problem</h2>
+            <p>Open a Codeforces problem and press the extension’s green plus. Then, in your solutions folder:</p>
+            <div class="copy"><pre class="term"><code id="first">cfast new 1A</code></pre><button type="button" data-copy="first">Copy</button></div>
+            <p>Solve it in your editor, save, and type <code>cfast</code>.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="solid fixes" data-tone="light" data-seam="#ffffff" aria-labelledby="fixes-title">
+      <h2 id="fixes-title">If something goes wrong</h2>
+      <dl class="errors">
+        <div><dt><code>cfast: command not found</code></dt><dd>Your shell doesn’t look in <code>~/.local/bin</code> yet. Add this line to <code>~/.bashrc</code> or <code>~/.zshrc</code> and open a new terminal:
+          <div class="copy"><pre class="term"><code id="path">export PATH="$HOME/.local/bin:$PATH"</code></pre><button type="button" data-copy="path">Copy</button></div></dd></div>
+        <div><dt><code>no tests saved for 1A - click Competitive Companion first</code></dt><dd>Start <code>cfast listen</code>, open the problem in your browser and press the green plus.</dd></div>
+        <div><dt><code>GNU time is required</code></dt><dd>The <code>time</code> built into your shell can’t measure memory. Install the package: <code>sudo apt install time</code>.</dd></div>
+        <div><dt><code>oj environment missing; run the repository's ./install.sh</code></dt><dd>The private Python environment is missing. Run <code>./install.sh</code> in the cfast folder again.</dd></div>
+        <div><dt><code>Refusing to replace a non-symlink</code></dt><dd>Another file is already called <code>~/.local/bin/cfast</code>. Move or rename it, then run the installer again.</dd></div>
+      </dl>
+    </section>
+
+    <section class="solid dark upkeep" data-tone="dark" data-seam="#000000" aria-labelledby="upkeep-title">
+      <h2 id="upkeep-title">Later on</h2>
+      <dl class="errors">
+        <div><dt>Update</dt><dd><div class="copy"><pre class="term"><code id="update">cd ~/dev/cfast
+git pull
+./install.sh</code></pre><button type="button" data-copy="update">Copy</button></div></dd></div>
+        <div><dt>Move to another machine</dt><dd>Install it there and import your samples again. Your solutions and custom cases aren’t in the repository, so back those up yourself. Custom cases live in <code>~/.cf/tests/</code>.</dd></div>
+        <div><dt>Remove</dt><dd>Delete <code>~/.local/bin/cfast</code> and the <code>~/dev/cfast</code> folder. To remove saved samples and custom cases as well, delete <code>~/.cf</code>.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="commands.html">Commands</a>
+      <a href="install.html">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>

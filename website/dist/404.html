@@ -1,2 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f1"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Page not found — cfast</title><meta name="robots" content="noindex"></head><body><a class="skip-link button-sm" href="#main">Skip to content</a><main class="container error-page" id="main"><span class="brand title-1"><span class="brand-mark" aria-hidden="true">&gt;_</span>cfast<span class="brand-dot">.</span></span><p class="error-code">404 · Page not found</p><h1 class="heading-1">This path has<br>no output.</h1><p class="body-3">The page may have moved, or the address may be incorrect. The next test run is back on the home page.</p><a class="button button-orange button-md" href="index.html">Back to cfast</a></main><footer class="footer container"><a class="brand title-1" href="index.html"><span class="brand-mark" aria-hidden="true">&gt;_</span>cfast<span class="brand-dot">.</span></a><nav aria-label="Footer"><a class="caption-1" href="privacy.html">Privacy</a><a class="caption-1" href="terms.html">Terms</a><a class="caption-1" href="https://github.com/dhruvkshah75/cfast">GitHub</a></nav></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found | cfast</title>
+  <meta name="description" content="There is no page at this address.">
+  <meta name="theme-color" content="#ffc933">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="modulepreload" href="/js/home.js">
+  <link rel="modulepreload" href="/js/guide.js">
+  <link rel="modulepreload" href="/js/router.js">
+  <link rel="modulepreload" href="/js/programs.js">
+  <link rel="modulepreload" href="/js/runs.js">
+  <link rel="modulepreload" href="/js/ansi.js">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="/index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="/index.html#samples">How it works</a>
+      <a href="/commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="/install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="lost">
+    <section class="guide lost" data-section data-tone="light">
+      <div class="stand" data-stand data-shot="lost"></div>
+      <div class="column">
+        <header class="top">
+          <h1>Page not found</h1>
+          <p class="lead">There is no page at this address. It may have moved, or the link may have a typo.</p>
+          <p class="actions"><a class="key" href="/index.html">Go to the home page</a> <a class="key key-plain" href="/commands.html">See the commands</a></p>
+        </header>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="/commands.html">Commands</a>
+      <a href="/install.html">Install</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>

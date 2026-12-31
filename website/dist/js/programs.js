@@ -1,0 +1,70 @@
+/*
+ * The solutions to problem 1A that the console can run. `line` is the part of
+ * the program that decides the result, `output` is what cfast printed for it.
+ * `spent` is how long the card stays in the machine, `effect` how it reacts.
+ */
+import { runs } from './runs.js';
+
+export const programs = {
+  ok: {
+    label: 'Correct', output: runs.ok, spent: 0.2,
+    line: "cout << ((n + a - 1) / a) * ((m + a - 1) / a);",
+    note: 'Everything matches, so the run ends green. You still see what was printed and what was expected, even on a pass.'
+  },
+  wa: {
+    label: 'Wrong answer', output: runs.wa, spent: 0.2,
+    line: 'cout << (n / a) * (m / a);',
+    note: 'It rounds down instead of up. You get the input, your output and the expected output, one under the other.'
+  },
+  tle: {
+    label: 'Too slow', output: runs.tle, spent: 1.05, effect: 'overtime',
+    line: 'for (long long s = 0; s < 1LL << 40; s++)',
+    note: 'It tries a trillion things. cfast stops it when the problem’s CPU limit runs out.'
+  },
+  re: {
+    label: 'Crashes', output: runs.re, spent: 0.16, effect: 'crash',
+    line: 'vector<int> side;  cout << side[n];',
+    note: 'It reads past the end of an empty vector. RE comes with the exit status, and 139 is a segmentation fault.'
+  },
+  mem: {
+    label: 'Too much memory', output: runs.mem, spent: 0.95, effect: 'burst',
+    line: 'while (a) tiles.push_back(a);',
+    note: 'The memory limit is a hard cap, so the allocation itself fails. cfast tells you that rather than guessing at MLE.'
+  },
+  ole: {
+    label: 'Endless output', output: runs.ole, spent: 0.85, effect: 'pour',
+    line: "while (a) cout << a << '\\n';",
+    note: 'It never stops printing. Output is cut off at 8 MiB, so a runaway loop can’t fill your disk.'
+  },
+  ce: {
+    label: 'Doesn’t compile', output: runs.ce, spent: 0, effect: 'reject',
+    line: 'cin >> n >> m >> a',
+    note: 'A missing semicolon. Nothing runs, and you see g++’s own message with the line to fix.'
+  },
+  sample: { output: runs.sample, spent: 0.2 },
+  overflow: { output: runs.overflow, spent: 0.24 },
+  fixed: { output: runs.fixed, spent: 0.24 }
+};
+
+export const SAMPLE = { name: '1', input: '6 6 4', output: '4' };
+export const BIG = { name: 'custom/1', input: '1000000000 1000000000 1', output: '1000000000000000000' };
+
+/** Problems the green plus imports, in order, matching sessions.listen. */
+export const imports = [
+  { id: '1A', cards: [SAMPLE] },
+  { id: '4C', cards: [{ name: '4C/1', input: '4 abacaba acaba …', output: 'OK OK abacaba1 OK' }, { name: '4C/2', input: '6 first first …', output: 'OK first1 OK …' }] },
+  { id: '455A', cards: [{ name: '455A/1', input: '2  1 2', output: '2' }, { name: '455A/2', input: '3  1 2 3', output: '4' }, { name: '455A/3', input: '9  1 2 1 3 2 2 …', output: '10' }] },
+  { id: '1B', cards: [{ name: '1B/1', input: '2 R23C55 BC23', output: 'BC23 R23C55' }] },
+  { id: '2B', cards: [{ name: '2B/1', input: '3  1 2 3  4 5 6 …', output: '0 DDRR' }] }
+];
+
+/** Names and ratings from the Codeforces problemset. */
+export const files = {
+  '1A': { file: '1A.cpp', name: 'Theatre Square', rating: 1000 },
+  '4C': { file: '4C.cpp', name: 'Registration System', rating: 1300 },
+  '455A': { file: '455A.cpp', name: 'Boredom', rating: 1500 },
+  '1B': { file: '1B.cpp', name: 'Spreadsheet', rating: 1600 },
+  '2B': { file: '2B.cpp', name: 'The least round way', rating: 2000 },
+  '1C': { file: '1C.cpp', name: 'Ancient Berland Circus', rating: 2100 },
+  '145E': { file: '145E.cpp', name: 'Lucky Queries', rating: 2400 }
+};

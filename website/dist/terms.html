@@ -1,2 +1,73 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f1"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Usage notes — cfast</title><meta name="robots" content="noindex"></head><body><a class="skip-link button-sm" href="#main">Skip to content</a><main class="container legal" id="main"><a class="back-link button-sm" href="index.html">Back to cfast</a><h1 class="heading-2">Usage notes</h1><p class="body-3">This page describes cfast, a local Codeforces sample testing tool. The current source and instructions are available in <a href="https://github.com/dhruvkshah75/cfast">the GitHub repository</a>.</p><h2 class="heading-5">Local results</h2><p class="body-3">Passing saved tests does not guarantee acceptance on an online judge. Test coverage, hardware, compiler configuration, special checkers, and resource accounting may differ. The website’s example results are illustrative.</p><h2 class="heading-5">Your code and files</h2><p class="body-3">Review commands before running them. cfast compiles and executes your C++ programs; it is not a sandbox for untrusted code. Back up your solutions and custom cases. A full cache reset with <code>cfast clean --all --yes</code> removes custom cases as well as downloaded samples.</p><h2 class="heading-5">Affiliation</h2><p class="body-3">cfast is an independent project. It is not affiliated with Codeforces, Competitive Companion, or online-judge-tools. Those names identify the services and tools it works with.</p><h2 class="heading-5">Source and contributions</h2><p class="body-3">Consult the repository for current usage and any applicable license. These website notes do not grant a software license or change the terms of third party services.</p></main><footer class="footer container"><a class="brand title-1" href="index.html"><span class="brand-mark" aria-hidden="true">&gt;_</span>cfast<span class="brand-dot">.</span></a><nav aria-label="Footer"><a class="caption-1" href="privacy.html">Privacy</a><a class="caption-1" href="terms.html">Terms</a><a class="caption-1" href="https://github.com/dhruvkshah75/cfast">GitHub</a></nav></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Usage notes | cfast</title>
+  <meta name="description" content="What to expect from cfast and what it is not.">
+  <meta name="theme-color" content="#ffc933">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/guide.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/programs.js">
+  <link rel="modulepreload" href="js/runs.js">
+  <link rel="modulepreload" href="js/ansi.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html#samples">How it works</a>
+      <a href="commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="terms">
+    <section class="guide" data-section data-tone="light">
+      <div class="stand" data-stand data-shot="terms"><noscript><img src="assets/console.webp" alt="The cfast test console" width="1600" height="1100"></noscript></div>
+      <div class="column legal">
+        <header class="top">
+          <h1>Usage notes</h1>
+          <p class="lead">What to expect from cfast, and what it isn’t.</p>
+        </header>
+        <h2>Local results</h2>
+        <p>Passing your saved tests doesn’t guarantee acceptance on an online judge. Test coverage, hardware, compiler settings, special checkers and resource accounting can all differ. The runs shown on this site were recorded on one Linux machine, so your timings will differ too.</p>
+        <h2>Your code and files</h2>
+        <p>Read commands before you run them. cfast compiles and runs your own C++ programs, and it isn’t a sandbox for untrusted code. Back up your solutions and custom cases. <code>cfast clean --all --yes</code> deletes custom cases as well as downloaded samples.</p>
+        <h2>Affiliation</h2>
+        <p>cfast is an independent project. It isn’t affiliated with Codeforces, Competitive Companion or online-judge-tools. Those names describe the services and tools it works with.</p>
+        <h2>Source and contributions</h2>
+        <p>See <a href="https://github.com/dhruvkshah75/cfast">the repository</a> for current instructions and any applicable license. These notes don’t grant a software license or change the terms of other services.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="commands.html">Commands</a>
+      <a href="install.html">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>
