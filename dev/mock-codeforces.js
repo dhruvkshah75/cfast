@@ -28,8 +28,8 @@ const problem = (extra = "") => page("Problem A", `<div class="problem-statement
 5
 6
 </pre></div>
-<div class="input"><div class="title">Input</div><pre>1<br/>1000000000 1000000000<br/></pre></div>
-<div class="output"><div class="title">Output</div><pre>2000000000
+<div class="input"><div class="title">Input</div><pre>1<br/>2000000000 2000000000<br/></pre></div>
+<div class="output"><div class="title">Output</div><pre>4000000000
 </pre></div></div></div></div>`);
 
 const form = (human, error = "") => page("Submit", `<form class="submit-form" method="post">
@@ -53,6 +53,7 @@ exports.serve = async (site, folder) => {
   site.posts = [];
   const file = (name) => path.join(folder, name);
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=codeforces.com",
+    "-addext", "subjectAltName=DNS:codeforces.com",
     "-keyout", file("key.pem"), "-out", file("cert.pem")], { stdio: "ignore" });
   const options = { key: fs.readFileSync(file("key.pem")), cert: fs.readFileSync(file("cert.pem")) };
   const server = https.createServer(options, async (request, response) => {

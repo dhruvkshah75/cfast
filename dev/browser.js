@@ -28,12 +28,13 @@ exports.start = async (site, options = {}) => {
   };
   execFileSync("python3", [path.join(root, "cf.py"), "setup"], { env });
   const server = await serve(site, home);
-  const { args = [], ...rest } = options;
+  const { args = [], prepare, display, ...rest } = options;
+  prepare?.(home);
   const context = await chromium.launchPersistentContext(profile, {
-    channel: "chromium", ...rest,
+    channel: "chromium", ...rest, env: display ? { ...env, DISPLAY: display } : env,
     args: [`--disable-extensions-except=${root}/extension`, `--load-extension=${root}/extension`,
       `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}`, "--no-proxy-server",
-      "--ignore-certificate-errors", ...args],
+      ...(prepare ? [] : ["--ignore-certificate-errors"]), ...args],
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker", { timeout: 10000 }));
   const close = async () => {
