@@ -111,7 +111,7 @@ export class Machine {
     this.parts = {};
     for (const [name, away] of Object.entries({
       base: [0, -2.6, 0], board: [0, -1.5, 0], glass: [0, 0.1, 0], shell: [0, 2.1, 0], gauges: [0, 3.5, 0],
-      keys: [0, 3.7, 0], cartridge: [0, 4.0, 0], tray: [-2.6, 0, 0], submit: [2.6, 0, 0]
+      keys: [0, 3.7, 0], cartridge: [0, 4.0, 0], tray: [-0.9, 0, 0], submit: [2.6, 0, 0]
     })) {
       const group = new Group();
       this.group.add(group);

@@ -70,8 +70,10 @@ export function home(main, app) {
   describe();
 
   /* Stress, watch, submit: one bug, found, fixed and sent */
+  const stressNote = $('[data-stress-note]');
   function stress() {
     ready = programs.stress;
+    stressNote.textContent = '';
     if (live()) player().storm(programs.stress, dealt, { instant: app.still });
     else app.setState('fail');
   }
@@ -150,8 +152,9 @@ export function home(main, app) {
     state(state) {
       if (state !== 'pass' && state !== 'fail') return;
       button.textContent = 'Run it again';
+      if (ready === programs.stress) { stressNote.textContent = 'Failed on random test 7.'; return; }
       if (ready === programs.submit || ready === programs.refused) verdict.textContent = outcome(ready);
-      else app.announce(summary(ready === programs.stress ? ready.output.split('\n').slice(0, -1).join('\n') : ready.output));
+      else app.announce(summary(ready.output));
     }
   };
 }

@@ -32,7 +32,7 @@
   <div id="cells" aria-hidden="true" hidden></div>
 
   <header class="bar">
-    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg>cfast</a>
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m7.6 14 5.4 6-5.4 6"/><path class="m2" d="m19.6 21 4.6 5 8.2-11.4"/></svg>cfast</a>
     <nav class="links" id="links" aria-label="Main">
       <a href="index.html#samples">How it works</a>
       <a href="commands.html">Commands</a>
@@ -138,7 +138,7 @@
       <dl class="errors">
         <div><dt>Limits</dt><dd><code>--timeout 2</code> sets the CPU limit in seconds and <code>--memory 256</code> the memory cap in MiB. Without them cfast uses the problem’s own limits, or 5 seconds and 256 MiB.</dd></div>
         <div><dt>Decimals</dt><dd><code>--eps 1e-6</code> accepts answers within that absolute or relative error.</dd></div>
-        <div><dt>Many right answers</dt><dd>Save a checker as <code>1A_checker.py</code> or <code>1A_checker.cpp</code> next to your solution. It gets the input, your output and the expected output as three files, and exits with <code>0</code> if the answer is right. Checkers written with testlib work too.</dd></div>
+        <div><dt>Many right answers</dt><dd>Save a checker as <code>1A_checker.py</code> or <code>1A_checker.cpp</code> next to your solution. It gets the input, your output and the expected output as three files, and exits with <code>0</code> if the answer is right. Checkers written with testlib work too, if <code>testlib.h</code> is in the same folder.</dd></div>
         <div><dt>Less text</dt><dd><code>--quiet</code> shows details only for tests that fail. <code>--color never</code> or <code>NO_COLOR=1</code> turns colours off.</dd></div>
         <div><dt>Exit status</dt><dd><code>0</code> when everything passed, <code>1</code> when it didn’t, and <code>2</code> for a mistyped command, which makes it easy to use in a script.</dd></div>
         <div><dt>Where things live</dt><dd>Samples stay in your browser until you close it. Saved ones are in <code>~/.cf/tests/1A/</code>, and your own cases are in its <code>custom</code> folder.</dd></div>

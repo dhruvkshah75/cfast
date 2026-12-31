@@ -33,7 +33,7 @@
   <div id="cells" aria-hidden="true" hidden></div>
 
   <header class="bar">
-    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg>cfast</a>
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m7.6 14 5.4 6-5.4 6"/><path class="m2" d="m19.6 21 4.6 5 8.2-11.4"/></svg>cfast</a>
     <nav class="links" id="links" aria-label="Main">
       <a href="index.html#samples">How it works</a>
       <a href="commands.html">Commands</a>
@@ -60,7 +60,7 @@
         <article id="samples" data-stop="samples">
           <h2>One click, and the samples are ready.</h2>
           <p>Press the cfast button on a Codeforces problem. A green tick means its samples and limits are loaded, and you can close the tab.</p>
-          <p class="try js-only"><button class="button-ext" type="button" data-import aria-describedby="import-note"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg><span class="tick" aria-hidden="true"></span><span class="vh">Press the cfast button on the next problem</span></button> <span id="import-note" role="status">Try it on the next problem.</span></p>
+          <p class="try js-only"><button class="button-ext" type="button" data-import aria-describedby="import-note"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m7.6 14 5.4 6-5.4 6"/><path class="m2" d="m19.6 21 4.6 5 8.2-11.4"/></svg><span class="tick" aria-hidden="true"></span><span class="vh">Press the cfast button on the next problem</span></button> <span id="import-note" role="status">Try it on the next problem.</span></p>
           <p class="note">Forgot to press it? <code>cfast 1A</code> reads the open tab, or opens the page for a moment.</p>
         </article>
         <article id="files" data-stop="file">
@@ -96,7 +96,7 @@
         <article id="stress" data-stop="stress">
           <h2>The sample passes. Now try to break it.</h2>
           <p><code>cfast stress 1A</code> runs your code against a slow solution you trust, on random inputs, until they disagree. Here it takes seven tries to overflow an <code>int</code>.</p>
-          <p class="actions js-only"><button class="key" type="button" data-play="stress">Stress it again</button> <span class="story-note">Failed on random test 7.</span></p>
+          <p class="actions js-only"><button class="key" type="button" data-play="stress">Stress it again</button> <span class="story-note" data-stress-note role="status"></span></p>
           <p class="note">You write two small files: one prints a random input, the other solves it slowly. The failing case is kept, so it is tested from then on.</p>
         </article>
         <article id="watch" data-stop="watch">
@@ -138,9 +138,9 @@
       <ol class="steps">
         <li>
           <h3>Install the command</h3>
-          <div class="copy"><pre class="term"><code id="clone">sudo apt install python3 g++ git time util-linux
-git clone https://github.com/dhruvkshah75/cfast.git ~/dev/cfast
-cd ~/dev/cfast &amp;&amp; ./install.sh</code></pre><button type="button" data-copy="clone">Copy</button></div>
+          <div class="copy"><pre class="term"><code id="clone"><span class="cmd">sudo apt install python3 g++ git time util-linux
+</span><span class="cmd">git clone https://github.com/dhruvkshah75/cfast.git ~/dev/cfast
+</span><span class="cmd">cd ~/dev/cfast &amp;&amp; ./install.sh</span></code></pre><button type="button" data-copy="clone">Copy</button></div>
           <p class="note">For Ubuntu and Debian. On another Linux distribution, install the equivalent packages.</p>
         </li>
         <li>
@@ -149,7 +149,7 @@ cd ~/dev/cfast &amp;&amp; ./install.sh</code></pre><button type="button" data-co
         </li>
         <li>
           <h3>Check it</h3>
-          <div class="copy"><pre class="term"><code id="check">cfast setup</code></pre><button type="button" data-copy="check">Copy</button></div>
+          <div class="copy"><pre class="term"><code id="check"><span class="cmd">cfast setup</span></code></pre><button type="button" data-copy="check">Copy</button></div>
           <p class="note">It should say that the extension is connected. If not, <code>cfast doctor</code> tells you what to fix.</p>
         </li>
       </ol>

@@ -6,6 +6,7 @@
  *   seams   the edge of a section breaks up into cells as it scrolls in
  */
 import p5 from '../vendor/p5-2.4.0.min.js';
+import { view, onResize } from './viewport.js';
 
 const GLYPHS = '0123456789{}()<>+-*/=;:&|%_$#';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -75,7 +76,7 @@ class Field {
   }
 }
 
-const size = () => (innerWidth <= 860 ? 26 : 36);
+const size = () => (view.width <= 860 ? 26 : 36);
 const density = () => Math.min(devicePixelRatio || 1, 1.5);
 
 /** The coloured ground behind the console. */
@@ -84,14 +85,14 @@ export async function makeGround(host) {
   const p = await mount(host, (p, ready) => {
     p.setup = () => {
       p.pixelDensity(density());
-      p.createCanvas(document.documentElement.clientWidth, innerHeight);
+      p.createCanvas(view.width, view.height);
       field = new Field(p, size());
       p.noLoop();
       ready();
     };
     p.draw = () => { if (finish && field.step()) { const end = finish; finish = null; p.noLoop(); end(); p.clear(); } };
   });
-  addEventListener('resize', () => { if (!finish) p.resizeCanvas(document.documentElement.clientWidth, innerHeight, true); });
+  onResize(() => { if (!finish) p.resizeCanvas(view.width, view.height, true); });
   return {
     /** Spread `colour` from a point, then call `settle` to make it the ground. */
     flood(colour, origin, settle) {
@@ -110,7 +111,7 @@ export async function makeCurtain(host) {
   const p = await mount(host, (p, ready) => {
     p.setup = () => {
       p.pixelDensity(density());
-      p.createCanvas(document.documentElement.clientWidth, innerHeight);
+      p.createCanvas(view.width, view.height);
       field = new Field(p, size());
       p.noLoop();
       ready();
@@ -122,7 +123,7 @@ export async function makeCurtain(host) {
   return {
     cover(origin) {
       host.hidden = false;
-      p.resizeCanvas(document.documentElement.clientWidth, innerHeight, true);
+      if (p.width !== view.width || p.height !== view.height) p.resizeCanvas(view.width, view.height, true);
       field.cell = size();
       field.start({ origin, seconds: 0.36, fill: '#000000', ink: '#ffffff' });
       return play(() => field.step());
@@ -216,7 +217,7 @@ export async function makeSeam(section, { below = false } = {}) {
   watch.observe(host);
   const resize = () => { p.resizeCanvas(host.clientWidth, host.clientHeight, true); progress = -1; visible ? update() : p.redraw(); };
   addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', resize);
+  const still = onResize(resize);
   p.redraw();
-  return () => { watch.disconnect(); removeEventListener('scroll', update); removeEventListener('resize', resize); p.remove(); };
+  return () => { watch.disconnect(); removeEventListener('scroll', update); still(); p.remove(); };
 }

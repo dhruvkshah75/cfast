@@ -93,7 +93,7 @@ kbd {
 .mark { display: inline-flex; align-items: center; gap: 0.42em; font: 400 1.5rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
 .mark svg { width: 1.5em; height: 1.5em; }
 .mark rect { fill: #000; }
-.mark path, .button-ext path { fill: none; stroke: #fff; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.mark path, .button-ext path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mark .m2, .button-ext .m2 { stroke: #3ddc8a; }
 .bar[data-tone="dark"] .mark rect { fill: #fff; }
 .bar[data-tone="dark"] .mark .m1 { stroke: #000; }
@@ -226,8 +226,12 @@ html:not(.js) .stops .right, .flat .stops .right { margin-left: 0; }
 .steps > li { counter-increment: step; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); position: relative; padding-left: 4.25rem; min-width: 0; }
 .steps > li::before { content: counter(step); position: absolute; left: 0; top: -0.16em; font: 400 2.25rem/1 var(--display); }
 .copy { position: relative; min-width: 0; }
-.copy .term { padding-right: 6.4em; white-space: pre-wrap; overflow-wrap: anywhere; }
-.copy button { position: absolute; top: 8px; right: 8px; padding: 0.32em 0.8em 0.26em; border: 0; border-bottom: 4px solid #a9aba6; border-radius: 8px; background: #fff; color: #000; font-size: 0.9375rem; font-weight: 600; transition: transform 90ms ease-out, border-width 90ms ease-out; }
+.copy .term { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd { display: block; padding-left: 1.5em; text-indent: -1.5em; }
+/* The button sits on the last line, and this keeps the text clear of it. */
+.cmd:last-child::after { content: ""; display: inline-block; width: 4.8em; height: 1em; }
+.column .copy .term { font-size: 0.875rem; }
+.copy button { position: absolute; bottom: 7px; right: 8px; padding: 0.32em 0.8em 0.26em; border: 0; border-bottom: 4px solid #a9aba6; border-radius: 8px; background: #fff; color: #000; font-size: 0.9375rem; font-weight: 600; transition: transform 90ms ease-out, border-width 90ms ease-out; }
 html:not(.js) .copy button { display: none; }
 .copy button:active { transform: translateY(3px); border-bottom-width: 1px; }
 .more { font-weight: 600; }

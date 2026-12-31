@@ -10,6 +10,7 @@ import {
   DirectionalLight, MathUtils, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
   Raycaster, Scene, ShadowMaterial, Vector2, Vector3, WebGLRenderer
 } from '../../vendor/three-r188.min.js';
+import { view, onResize } from '../viewport.js';
 import { studio } from './light.js';
 import { Machine } from './machine.js';
 import { Player } from './player.js';
@@ -33,18 +34,18 @@ const SHOTS = {
   watch: { at: [0, 0, -0.2], az: -9, el: 60, w: 11.4, h: 8.2, tray: 0, narrow: { at: [-1.2, 0, -0.8], az: 0, el: 70, w: 7.4, h: 4.4 } },
   submit: { at: [1.5, 0.3, -0.1], az: 12, el: 51, w: 13, h: 8.4, tray: 0, dock: 1, narrow: { at: [4.4, 0.3, 0], az: 12, w: 7.4, h: 4.8 } },
   end: { at: [0.7, 0.1, 0], az: 19, el: 47, w: 15.6, h: 10.4, dock: 1, narrow: { w: 15.4, h: 10 } },
-install: { at: [-0.9, 0.8, -0.1], az: -27, el: 24, w: 14.4, h: 12.4, narrow: { w: 15.6, h: 13 } },
-  installed: { at: [-0.95, 0.1, -0.2], az: -16, el: 50, w: 13.2, h: 9.8 },
-  'c-run': { at: [0, 0, -0.35], az: 7, el: 64, w: 11.4, h: 8.4, tray: 0, narrow: { w: 11.2, h: 7.6 } },
+  install: { at: [0.2, 0.8, -0.1], az: -27, el: 24, w: 18, h: 12.8, dock: 1, narrow: { w: 18, h: 13 } },
+  installed: { at: [0.3, 0.1, -0.1], az: -15, el: 50, w: 15.8, h: 10.4, dock: 1 },
+  'c-run': { at: [0, 0, -0.35], az: -5, el: 64, w: 11.4, h: 8.4, tray: 0, narrow: { w: 11.2, h: 7.6 } },
   'c-watch': { at: [0, 0, -0.2], az: -9, el: 60, w: 11.4, h: 8.2, tray: 0 },
   'c-submit': { at: [1.3, 0.2, 0], az: -13, el: 50, w: 13.6, h: 9.4, tray: 0, dock: 1 },
   'c-stress': { at: [-1.4, 0, -0.6], az: -9, el: 60, w: 13.2, h: 8.8 },
-  'c-contest': { at: [0, -0.2, 2.2], az: 8, el: 55, w: 12.2, h: 10.8, tray: 0, row: 1 },
+  'c-contest': { at: [0, -0.2, 2.2], az: -7, el: 55, w: 12.2, h: 10.8, tray: 0, row: 1 },
   'c-files': { at: [-1.2, 0, -0.7], az: -13, el: 58, w: 13.2, h: 9 },
-  'c-clean': { at: [0, 0, -0.5], az: 10, el: 60, w: 11.2, h: 8.2, tray: 0 },
+  'c-clean': { at: [0, 0, -0.5], az: -12, el: 60, w: 11.2, h: 8.2, tray: 0 },
   'c-setup': { at: [0, 0, -0.35], az: -6, el: 62, w: 11.6, h: 8.4, tray: 0 },
-  privacy: { at: [1.6, -0.1, 1.5], az: 24, el: 40, w: 9.6, h: 7.4, tray: 0, narrow: { at: [1.9, -0.1, 1.9], w: 7.4, h: 5 } },
-  terms: { at: [2.3, 0, -0.7], az: -20, el: 48, w: 8.4, h: 6.6, tray: 0, narrow: { at: [2.9, 0, -0.9], w: 6.4, h: 4.2 } },
+  privacy: { at: [0, 0, 0.1], az: -24, el: 44, w: 11.8, h: 8.6, tray: 0 },
+  terms: { at: [0, 0, -0.2], az: -9, el: 63, w: 11.6, h: 8.4, tray: 0 },
   lost: { at: [-1, 0.1, -0.5], az: -13, el: 50, w: 13.2, h: 9.4 }
 };
 
@@ -104,7 +105,7 @@ export class Stage {
     this.last = 0;
     this.slow = 0;
     this.resize();
-    addEventListener('resize', () => this.resize());
+    onResize(() => this.resize());
     addEventListener('pointermove', event => {
       if (event.pointerType === 'touch' || this.still) return;
       this.leanTo.set(event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5);
@@ -114,8 +115,10 @@ export class Stage {
   }
 
   resize() {
-    this.width = document.documentElement.clientWidth;
-    this.height = innerHeight;
+    this.width = view.width;
+    this.height = view.height;
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(this.width, this.height, false);
     this.camera.aspect = this.width / this.height;
