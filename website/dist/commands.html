@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>cfast commands</title>
+  <meta name="description" content="Every cfast command and option: test, watch, submit, stress, contest, fetch, custom cases, checkers, setup and cleanup.">
+  <meta name="theme-color" content="#ffc933">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="cfast commands">
+  <meta property="og:description" content="Every cfast command and option: test, watch, submit, stress, contest, fetch, custom cases, checkers, setup and cleanup.">
+  <meta property="og:url" content="https://cfast.vercel.app/commands.html">
+  <meta property="og:image" content="https://cfast.vercel.app/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://cfast.vercel.app/commands.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/guide.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/leaving.js">
+  <link rel="modulepreload" href="js/programs.js">
+  <link rel="modulepreload" href="js/runs.js">
+  <link rel="modulepreload" href="js/ansi.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m7.6 14 5.4 6-5.4 6"/><path class="m2" d="m19.6 21 4.6 5 8.2-11.4"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html#samples">How it works</a>
+      <a href="commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="commands">
+    <section class="guide" data-section data-tone="light">
+      <div class="stand" data-stand><noscript><img src="assets/console.webp" alt="The cfast test console" width="1600" height="1100"></noscript></div>
+      <div class="column">
+        <header class="top">
+          <h1>Every command</h1>
+          <p class="lead">The screen shows what each one prints. A problem can be <code>1A</code>, <code>1a</code>, <code>gym102001A</code> or its full address.</p>
+        </header>
+        <section id="run" data-stop="c-run">
+          <h2>Test your code</h2>
+          <p>Compiles with <code>g++ -std=c++20 -O2 -Wall -DLOCAL</code>, then runs every sample and every case of your own.</p>
+          <dl class="usage">
+            <div><dt><code>cfast</code></dt><dd>Test the <code>.cpp</code> you saved last in this folder.</dd></div>
+            <div><dt><code>cfast 1A</code></dt><dd>Test <code>1A.cpp</code>.</dd></div>
+            <div><dt><code>cfast run main.cpp --problem 1A</code></dt><dd>Test a file with any other name.</dd></div>
+          </dl>
+        </section>
+        <section id="watch" data-stop="c-watch">
+          <h2>Test on every save</h2>
+          <p>Keep it open in a second terminal while you write. Press Control C to stop.</p>
+          <dl class="usage">
+            <div><dt><code>cfast watch</code></dt><dd>Test whichever <code>.cpp</code> you save in this folder.</dd></div>
+            <div><dt><code>cfast watch 1A</code></dt><dd>Follow one file, and test it right away.</dd></div>
+          </dl>
+        </section>
+        <section id="submit" data-stop="c-submit">
+          <h2>Submit</h2>
+          <p>Tests your code again, then sends it only if every case passes. It uses the browser you’re already logged in to, presses Submit once, never retries, and prints the verdict.</p>
+          <dl class="usage">
+            <div><dt><code>cfast submit 1A</code></dt><dd>Test, submit, and wait for the verdict.</dd></div>
+            <div><dt><code>cfast submit 1A --language "G++23"</code></dt><dd>Pick another compiler. The default is G++20.</dd></div>
+            <div><dt><code>cfast submit 1A --force</code></dt><dd>Submit without testing first.</dd></div>
+          </dl>
+          <p class="note">Control C cancels a submission that hasn’t gone out yet. After it says <code>submitted</code>, it only stops waiting. The submission on this page was recorded on a local practice page.</p>
+        </section>
+        <section id="stress" data-stop="c-stress">
+          <h2>Find a hidden bug</h2>
+          <p>Runs your code against a slow solution you trust, on random inputs, until they disagree. The failing input is saved as one of your own cases.</p>
+          <dl class="usage">
+            <div><dt><code>cfast stress 1A</code></dt><dd>The first time, it creates <code>1A_gen.cpp</code> and <code>1A_brute.cpp</code> for you to fill in. Python files work too.</dd></div>
+            <div><dt><code>--count 1000</code></dt><dd>Try this many random tests instead of 300.</dd></div>
+            <div><dt><code>--seed 5000</code></dt><dd>Start from another random seed.</dd></div>
+          </dl>
+          <p class="note"><code>1A_gen</code> prints one random input for the seed it is given. <code>1A_brute</code> solves it slowly but surely. Keep inputs small, and the failing one is easy to read.</p>
+        </section>
+        <section id="contest" data-stop="c-contest">
+          <h2>Set up a round</h2>
+          <p>Opens the contest page and creates a folder with a file for every problem, with the samples loaded. Files you already have are kept.</p>
+          <dl class="usage">
+            <div><dt><code>cfast contest 1</code></dt><dd>Create the folder <code>1</code> with <code>1A.cpp</code>, <code>1B.cpp</code> and <code>1C.cpp</code>.</dd></div>
+            <div><dt><code>cfast contest gym102001</code></dt><dd>Gym contests work too.</dd></div>
+            <div><dt><code>cfast contest 1 --save</code></dt><dd>Keep the samples on disk as well.</dd></div>
+          </dl>
+          <p class="note">For rated rounds, check the current Codeforces rules before you use any tool.</p>
+        </section>
+        <section id="files" data-stop="c-files">
+          <h2>Files, samples and cases</h2>
+          <p>Pressing the cfast button on a problem is usually enough. These are for the rest.</p>
+          <dl class="usage">
+            <div><dt><code>cfast new 1A</code></dt><dd>Create <code>1A.cpp</code> from your template. It never overwrites a file.</dd></div>
+            <div><dt><code>cfast fetch 1A</code></dt><dd>Load the samples again from Codeforces.</dd></div>
+            <div><dt><code>cfast fetch 1A --save</code></dt><dd>Keep them on disk, so they work offline.</dd></div>
+            <div><dt><code>cfast add 1A</code></dt><dd>Write your own input and expected output in an editor.</dd></div>
+            <div><dt><code>cfast add 1A --input in.txt --output out.txt</code></dt><dd>Take them from two files.</dd></div>
+          </dl>
+          <p class="note">Your own template goes in <code>~/.cf/template.cpp</code>. Set <code>EDITOR</code> to choose the editor, for example <code>EDITOR="subl -w"</code>.</p>
+        </section>
+        <section id="clean" data-stop="c-clean">
+          <h2>Clean up</h2>
+          <p>Lists what it would delete. Nothing goes until you add <code>--yes</code>, and your solutions are never touched.</p>
+          <dl class="usage">
+            <div><dt><code>cfast clean</code></dt><dd>Preview saved samples you haven’t used for 30 days.</dd></div>
+            <div><dt><code>cfast clean --yes</code></dt><dd>Delete them.</dd></div>
+            <div><dt><code>cfast clean --older-than 90 --yes</code></dt><dd>Choose a different number of days.</dd></div>
+            <div><dt><code>cfast clean 1A --yes</code></dt><dd>Delete one problem’s samples.</dd></div>
+            <div><dt><code>cfast clean --all --samples-only --yes</code></dt><dd>Delete all samples and keep your own cases.</dd></div>
+            <div><dt><code>cfast clean --all --yes</code></dt><dd>Delete everything saved, <strong>including your own cases</strong>.</dd></div>
+          </dl>
+        </section>
+        <section id="setup" data-stop="c-setup">
+          <h2>Connect and check</h2>
+          <p>cfast reaches Codeforces through its own browser extension.</p>
+          <dl class="usage">
+            <div><dt><code>cfast setup</code></dt><dd>Connect the extension, or see how to add it.</dd></div>
+            <div><dt><code>cfast doctor</code></dt><dd>Check every part, and how to fix what’s broken.</dd></div>
+            <div><dt><code>cfast listen</code></dt><dd>Receive samples from Competitive Companion instead, for browsers that can’t use the extension.</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="solid dark upkeep" id="options" data-tone="dark" data-seam="#000000" aria-labelledby="options-title">
+      <h2 id="options-title">Testing options</h2>
+      <dl class="errors">
+        <div><dt>Limits</dt><dd><code>--timeout 2</code> sets the CPU limit in seconds and <code>--memory 256</code> the memory cap in MiB. Without them cfast uses the problem’s own limits, or 5 seconds and 256 MiB.</dd></div>
+        <div><dt>Decimals</dt><dd><code>--eps 1e-6</code> accepts answers within that absolute or relative error.</dd></div>
+        <div><dt>Many right answers</dt><dd>Save a checker as <code>1A_checker.py</code> or <code>1A_checker.cpp</code> next to your solution. It gets the input, your output and the expected output as three files, and exits with <code>0</code> if the answer is right. Checkers written with testlib work too, if <code>testlib.h</code> is in the same folder.</dd></div>
+        <div><dt>Less text</dt><dd><code>--quiet</code> shows details only for tests that fail. <code>--color never</code> or <code>NO_COLOR=1</code> turns colours off.</dd></div>
+        <div><dt>Exit status</dt><dd><code>0</code> when everything passed, <code>1</code> when it didn’t, and <code>2</code> for a mistyped command, which makes it easy to use in a script.</dd></div>
+        <div><dt>Where things live</dt><dd>Samples stay in your browser until you close it. Saved ones are in <code>~/.cf/tests/1A/</code>, and your own cases are in its <code>custom</code> folder.</dd></div>
+        <div><dt>Your code</dt><dd>cfast is for programs you wrote yourself. It limits time, memory and output, but it isn’t a sandbox for untrusted code.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="commands.html">Commands</a>
+      <a href="install.html">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -1,2 +1,77 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f1"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Privacy — cfast</title><meta name="robots" content="noindex"></head><body><a class="skip-link button-sm" href="#main">Skip to content</a><main class="container legal" id="main"><a class="back-link button-sm" href="index.html">Back to cfast</a><h1 class="heading-2">Privacy</h1><p class="body-3">This landing page has no analytics scripts, advertising, tracking cookies, contact forms, or accounts managed by cfast. Fonts and page assets are served with the website.</p><h2 class="heading-5">The website</h2><p class="body-3">The hosting provider may process ordinary request information, such as your IP address and browser, to serve and secure the page. Access to a private preview may be controlled by the host. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a> for the public website and <a href="https://openai.com/policies/privacy-policy/">OpenAI’s privacy policy</a> for the separate private Sites preview.</p><p class="body-3">Copy buttons use your browser’s clipboard only when you click them. The terminal is an illustrative demo; it does not execute or upload your code.</p><h2 class="heading-5">The local tool</h2><p class="body-3">cfast stores imported samples, metadata, and custom cases on your computer. The listener binds to your loopback interface. Testing saved cases runs locally. The installer downloads Python dependencies from package repositories.</p><h2 class="heading-5">External links</h2><p class="body-3">GitHub, Codeforces, and browser extension providers have their own privacy practices. Following links to those services is optional.</p><h2 class="heading-5">Questions</h2><p class="body-3">For questions about this website or the tool, <a href="https://github.com/dhruvkshah75/cfast/issues">open a GitHub issue</a>. Do not post private code, credentials, or other sensitive information.</p></main><footer class="footer container"><a class="brand title-1" href="index.html"><span class="brand-mark" aria-hidden="true">&gt;_</span>cfast<span class="brand-dot">.</span></a><nav aria-label="Footer"><a class="caption-1" href="privacy.html">Privacy</a><a class="caption-1" href="terms.html">Terms</a><a class="caption-1" href="https://github.com/dhruvkshah75/cfast">GitHub</a></nav></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy | cfast</title>
+  <meta name="description" content="What the cfast website, the cfast tool and its browser extension do with your data.">
+  <meta name="theme-color" content="#ffc933">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/guide.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/leaving.js">
+  <link rel="modulepreload" href="js/programs.js">
+  <link rel="modulepreload" href="js/runs.js">
+  <link rel="modulepreload" href="js/ansi.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="ground" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="cells" aria-hidden="true" hidden></div>
+
+  <header class="bar">
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m7.6 14 5.4 6-5.4 6"/><path class="m2" d="m19.6 21 4.6 5 8.2-11.4"/></svg>cfast</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html#samples">How it works</a>
+      <a href="commands.html">Commands</a>
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a class="key" href="install.html">Install</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </header>
+
+  <main id="main" tabindex="-1" data-page="privacy">
+    <section class="guide" data-section data-tone="light">
+      <div class="stand" data-stand data-shot="privacy"><noscript><img src="assets/console.webp" alt="The cfast test console" width="1600" height="1100"></noscript></div>
+      <div class="column legal">
+        <header class="top">
+          <h1>Privacy</h1>
+          <p class="lead">This site has no analytics, ads, cookies, forms or accounts.</p>
+        </header>
+        <h2>The website</h2>
+        <p>Fonts, scripts and images come from the same address as the page. The console reacts to your typing so its keys can move, and nothing you type is stored or sent anywhere. Its screen replays recorded output. It never runs, uploads or submits your code. Copy buttons use your clipboard only when you press them.</p>
+        <p>The hosting provider may process ordinary request information, such as your IP address and browser, to serve and protect the site. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a> for the public website, and <a href="https://openai.com/policies/privacy-policy/">OpenAI’s privacy policy</a> for the separate private Sites preview.</p>
+        <h2>The tool</h2>
+        <p>Your code is compiled and tested on your computer. It leaves only when you run <code>cfast submit</code>, which sends it to Codeforces from your own account. The installer downloads nothing.</p>
+        <h2>The extension</h2>
+        <p>It works only on Codeforces pages and talks only to cfast on your computer, without opening a network port. It never asks for your password. Samples stay in your browser’s memory until you close it, unless you choose to save them.</p>
+        <h2>Other sites</h2>
+        <p>GitHub, Codeforces and other extensions have their own privacy practices.</p>
+        <h2>Questions</h2>
+        <p><a href="https://github.com/dhruvkshah75/cfast/issues">Open an issue on GitHub</a>. Please don’t post private code, passwords or other sensitive information there.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://github.com/dhruvkshah75">Dhruv Shah</a>. An independent project, not affiliated with Codeforces.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/dhruvkshah75/cfast">GitHub</a>
+      <a href="https://github.com/dhruvkshah75/cfast/issues">Report an issue</a>
+      <a href="commands.html">Commands</a>
+      <a href="install.html">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Usage notes</a>
+      <button type="button" class="js-only" data-motion aria-pressed="false">Pause motion</button>
+    </nav>
+  </footer>
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+</body>
+</html>
