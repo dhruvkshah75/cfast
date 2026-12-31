@@ -24,7 +24,8 @@ export function install(main, app) {
       machine().deal([SAMPLE]);
       app.stage.player.idle();
       begun = performance.now();
-      if (!app.still) for (const name of joins.flat()) machine().separate(name, 1);
+      // Coming from another page it comes apart in view. Otherwise it arrives in pieces.
+      if (!app.still) for (const name of joins.flat()) machine().separate(name, 1, !app.stage.shown);
     },
     frame() {
       const { stage } = app;
@@ -35,8 +36,7 @@ export function install(main, app) {
           ? clamp((performance.now() - begun - 500 - i * 480) / 640)
           : clamp((stage.height * (i ? 0.8 : 0.62) - step.getBoundingClientRect().top) / (stage.height * (i ? 0.36 : 0.42)));
         for (const name of joins[i]) {
-          const part = machine().parts[name], apart = 1 - ease(t);
-          if (Math.abs(part.apart - apart) > 0.0005) { machine().separate(name, apart); stage.player.moved = true; }
+          machine().separate(name, 1 - ease(t));
         }
         if (t < 1) together = false;
       });

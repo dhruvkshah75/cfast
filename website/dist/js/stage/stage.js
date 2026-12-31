@@ -93,6 +93,7 @@ export class Stage {
     this.scene.add(table);
 
     this.stands = [];
+    this.page = null;
     this.rig = null;
     this.goal = { at: new Vector3(), az: 0, el: 0, scale: 1, x: 0, y: 0 };
     this.lean = new Vector2();
@@ -105,6 +106,7 @@ export class Stage {
     this.last = 0;
     this.slow = 0;
     this.resize();
+    this.warm();
     onResize(() => this.resize());
     addEventListener('pointermove', event => {
       if (event.pointerType === 'touch' || this.still) return;
@@ -123,12 +125,31 @@ export class Stage {
     this.renderer.setSize(this.width, this.height, false);
     this.camera.aspect = this.width / this.height;
     this.narrow = this.width <= 860;
-    if (this.stands.length) this.setPage(document);
+    if (this.page) this.setPage(this.page);
     this.dirty = true;
+  }
+
+  /**
+   * Draw every part once before anyone is looking. A part that is first drawn
+   * when it slides into view would hold up that very movement.
+   */
+  warm() {
+    const { renderer, scene, camera } = this, hidden = [];
+    scene.traverse(part => { if (!part.visible) { hidden.push(part); part.visible = true; } });
+    camera.position.set(0, 60, 24);
+    camera.lookAt(0, 0, 0);
+    camera.far = 160;
+    camera.updateProjectionMatrix();
+    renderer.compile(scene, camera);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.clear();
+    for (const part of hidden) part.visible = false;
   }
 
   /** Read the stands from a page. Call again after the page changes. */
   setPage(root) {
+    this.page = root;
     this.stands = [...root.querySelectorAll('[data-stand]')].map(el => {
       const section = el.closest('[data-section]') || el;
       const style = getComputedStyle(el);

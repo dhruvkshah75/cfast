@@ -501,6 +501,7 @@ export class Player {
 
     if (this.slips.length) active = this.scatter() || active;
     else if (this.paper.count) { this.paper.count = 0; active = true; }
+    active = this.machine.join(this.still ? Infinity : dt) || active;
     this.machine.settle();
     return active;
   }

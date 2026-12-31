@@ -52,7 +52,9 @@ dist/
   js/home.js        landing page: which section runs what on the console
   js/guide.js       the other pages
   js/router.js      page changes without a reload
-  js/cells.js       p5.js: result flood, page curtain, section edges
+  js/leaving.js     the old page, held above the new one while it is wiped away
+  js/cells.js       p5.js: result flood, page wipe, section edges
+  js/viewport.js    the size to draw at, steady while a phone's address bar moves
   js/programs.js    the example solutions, problems, samples and ratings
   js/runs.js        recorded output, colour codes included
   js/ansi.js        reads that output
@@ -76,10 +78,15 @@ CONTENT.md          product facts, page outline and design notes
   The console keeps clear of whichever side the text is on.
 - **Drawing on demand.** Nothing is drawn unless something moved, and the
   resolution drops if the device can't keep up.
-- **Page changes.** `router.js` swaps `<main>` and keeps the console alive, so it
-  glides to its next position while p5.js wipes the page in terminal cells and
-  types the new heading in place. Links are ordinary links: if anything fails,
-  the browser loads the page normally.
+- **Page changes.** `router.js` puts the new `<main>` in place first and lifts the
+  old page into a layer above it. Then a ring of p5.js cells runs from the link
+  that was pressed to beyond the edge of the window, taking the old page with it.
+  The console stays alive and glides to its next position. Links are ordinary
+  links: if anything fails, the browser loads the page normally.
+- **Transitions always finish.** Nothing may wait once it is moving. The next page
+  is fetched ahead, and `Stage.warm` draws every part of the console once at the
+  start, so neither the network nor the graphics card can hold up a change.
+  Section edges only break up while the page scrolls, and close when it stops.
 - **Fallbacks.** Without JavaScript the pages are complete, with a picture of the
   console. Without WebGL the same picture is used. With reduced motion, or
   *Pause motion* in the footer, runs show their result at once and pages change

@@ -67,8 +67,9 @@ questions, and a closing call to install.
   for text, Spline Sans Mono for code and the screen.
 - **Buttons are keys.** They have a thick lower edge and sink when pressed.
 - **Terminal cells.** Anything that changes the page does it in character cells:
-  a result spreads from the Enter key, pages wipe and print, and section edges
-  break up as they arrive.
+  a result spreads from the Enter key, a ring crosses the window from the link
+  that was pressed, and section edges break up while they move. Each runs straight
+  through to its end. None may pause part of the way or rest half done.
 - **Motion answers the visitor.** One run plays by itself when the landing page
   opens. After that, things move because of scrolling, typing or a click.
 

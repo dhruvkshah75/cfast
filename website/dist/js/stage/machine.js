@@ -115,7 +115,7 @@ export class Machine {
     })) {
       const group = new Group();
       this.group.add(group);
-      this.parts[name] = { group, away, apart: 0 };
+      this.parts[name] = { group, away, apart: 0, goal: 0 };
     }
     const part = name => this.parts[name].group;
     const plastic = (color, extra = {}) => new MeshPhysicalMaterial({
@@ -481,7 +481,23 @@ export class Machine {
   }
 
   /** Take one part away from the rest: 0 is assembled, 1 is fully apart. */
-  separate(name, amount) { this.parts[name].apart = amount; }
+  separate(name, amount, instant = false) {
+    const part = this.parts[name];
+    part.goal = amount;
+    if (instant) part.apart = amount;
+  }
+
+  /** Move the parts towards where they were sent. Returns true while any is moving. */
+  join(dt) {
+    let moving = false;
+    for (const part of Object.values(this.parts)) {
+      const gap = part.goal - part.apart;
+      if (!gap) continue;
+      part.apart = Math.abs(gap) < 0.0005 ? part.goal : part.apart + gap * (1 - Math.exp(-dt * 11));
+      moving = true;
+    }
+    return moving;
+  }
 
   /** Apply key travel, needle angles, cartridge and part positions. */
   settle() {

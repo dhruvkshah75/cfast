@@ -6,7 +6,7 @@
  *
  * Layers, back to front:
  *   0 ground   1 headline   2 console   3 text   4 solid sections   6 header
- *   8 page-change cells   9 console while a page changes
+ *   7 the page being left   8 page-change cells   9 console while a page changes
  */
 @font-face { font-family: "Special Gothic Expanded One"; src: url("assets/fonts/special-gothic-expanded-one.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Special Gothic"; src: url("assets/fonts/special-gothic.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
@@ -62,9 +62,11 @@ main:focus { outline: none; }
 #ground { z-index: 0; }
 #ground canvas { display: block; }
 #stage { z-index: 2; }
-.changing #stage { z-index: 9; }
 #cells { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
 #cells canvas { display: block; }
+.leaving { position: fixed; z-index: 7; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ground); }
+.leaving > canvas { position: fixed; top: 0; left: 0; z-index: 0; }
+.leaving > .was-stage { z-index: 2; }
 
 .skip { position: fixed; z-index: 10; left: 12px; top: 12px; padding: 0.7em 1.1em; background: #000; color: #fff; border-radius: 10px; transform: translateY(-200%); }
 .skip:focus { transform: none; }
@@ -246,7 +248,8 @@ html:not(.js) .copy button { display: none; }
 .answers summary:hover { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 .answers details > p { padding: 0.1rem 0 0.9rem 2.2rem; }
 
-.end { position: relative; display: grid; grid-template: 1fr 1fr / minmax(0, 6fr) minmax(0, 7fr); gap: 28px 2vw; min-height: 100vh; min-height: 100svh; padding: 200px var(--edge) 9vh; }
+/* The last section is taller than the window, so the edge above it is long gone when the page runs out. */
+.end { --clear: 7rem; position: relative; display: grid; grid-template: 1fr 1fr / minmax(0, 6fr) minmax(0, 7fr); gap: 28px 2vw; min-height: calc(100vh + var(--clear)); min-height: calc(100svh + var(--clear)); padding: calc(200px + var(--clear)) var(--edge) 9vh; }
 .end h2 { position: relative; z-index: 3; align-self: end; font-size: clamp(2.4rem, 5.6vw, 5.4rem); line-height: 0.95; letter-spacing: -0.03em; }
 .end .actions { position: relative; z-index: 3; align-self: start; align-items: start; }
 .end .stand { grid-area: 1 / 2 / 3 / 3; z-index: 3; position: relative; margin-right: calc(var(--edge) * -0.6); }
@@ -275,7 +278,7 @@ html:not(.js) .copy button { display: none; }
   .hero-text { order: 3; }
   .lead { font-size: 1.1875rem; }
 
-  #stage { z-index: 4; }
+  #stage, .leaving > .was-stage { z-index: 4; }
   .solid, .foot { z-index: 5; }
   .tour .stand { top: 0; z-index: 3; height: 45svh; margin: 0 calc(var(--edge) * -1); background: var(--stand, var(--ground)); transition: background-color 300ms; }
   .stops { z-index: 2; }
@@ -297,11 +300,14 @@ html:not(.js) .copy button { display: none; }
   .setup > :last-child { grid-column: 1; }
   .steps > li { padding-left: 3rem; }
   .steps > li::before { font-size: 1.75rem; }
-  .end { display: flex; flex-direction: column; min-height: 0; padding-block: 190px 32px; }
+  .end { display: flex; flex-direction: column; justify-content: flex-end; padding-block: 190px 32px; }
   .end h2, .end .actions { align-self: flex-start; }
   .end .stand { height: min(84vw, 50svh); margin-inline: calc(var(--edge) * -1); }
 }
 @media (max-width: 860px) and (max-width: 560px) { .steps > li { padding-left: 0; padding-top: 2.6rem; } .steps > li::before { top: 0; } }
+
+/* While pages change, the console glides in front of both. */
+.raised #stage { z-index: 9; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

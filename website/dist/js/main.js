@@ -4,7 +4,7 @@
  */
 import { home } from './home.js';
 import * as guides from './guide.js';
-import { startRouter } from './router.js';
+import { startRouter, leavesPage } from './router.js';
 
 const root = document.documentElement;
 const $ = selector => document.querySelector(selector);
@@ -19,7 +19,7 @@ export const app = {
   still: calm.matches,
   stage: null,
   layer: null,
-  curtain: null,
+  wipe: null,
   page: null,
   ground: 'pending',
   /** Colour the page by the state of the run. */
@@ -34,22 +34,28 @@ export const app = {
       root.style.setProperty('--stand', colour);
       $('meta[name="theme-color"]').content = colour;
     };
-    if (!app.layer || app.still || root.classList.contains('changing')) { settle(); return; }
+    // With the console out of sight there is nothing to spread from, and nobody to see it.
+    const unseen = app.stage && !app.stage.shown;
+    clearTimeout(standing);
+    if (!app.layer || app.still || unseen || root.classList.contains('changing')) { app.layer?.halt(); settle(); return; }
     app.layer.flood(colour, app.stage?.spot(...ENTER) || { x: innerWidth / 2, y: innerHeight }, settle);
-    setTimeout(() => root.style.setProperty('--stand', colour), 280);
+    standing = setTimeout(() => root.style.setProperty('--stand', colour), 280);
   },
   announce(text) {
     const live = $('#announce');
     live.textContent = '';
     requestAnimationFrame(() => { live.textContent = text; });
   },
+  /** Stop the page. Returns what clears up after it, for once it is out of sight. */
   closePage() {
     app.page?.leave?.();
     app.page = null;
-    for (const seam of seams.splice(0)) seam.then(remove => remove());
+    const old = seams.splice(0);
+    return () => { for (const seam of old) seam.then(remove => remove()); };
   }
 };
 const seams = [];
+let standing;
 
 /* Header: the menu on small screens, and readable text over any section */
 const bar = $('.bar'), links = $('#links'), menu = $('.menu');
@@ -63,7 +69,11 @@ function toggleMenu(open, refocus) {
   else if (refocus) menu.focus();
 }
 menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true', true));
-links.addEventListener('click', event => { if (event.target.closest('a')) toggleMenu(false); });
+links.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  // On the way to another page the menu stays, and is wiped away with this one.
+  if (link && !leavesPage(link)) toggleMenu(false);
+});
 addEventListener('keydown', event => { if (event.key === 'Escape' && links.classList.contains('open')) toggleMenu(false, true); });
 matchMedia('(max-width: 860px)').addEventListener('change', () => toggleMenu(false));
 
@@ -71,7 +81,7 @@ let lastY = scrollY;
 function tone() {
   const y = bar.offsetHeight / 2;
   let behind = null;
-  for (const section of document.querySelectorAll('[data-tone]:not(.bar)')) {
+  for (const section of $('#main').querySelectorAll('[data-tone]')) {
     const box = section.getBoundingClientRect();
     if (box.top <= y && box.bottom > y) behind = section;
   }
@@ -142,13 +152,18 @@ document.addEventListener('pointermove', event => {
 /* Pages */
 function dressSeams() {
   if (!app.makeSeam) return;
-  for (const section of document.querySelectorAll('[data-seam]')) {
-    seams.push(app.makeSeam(section));
-    if ('seamBelow' in section.dataset) seams.push(app.makeSeam(section, { below: true }));
+  const quiet = () => app.still || root.classList.contains('changing');
+  for (const section of $('#main').querySelectorAll('[data-seam]')) {
+    seams.push(app.makeSeam(section, { quiet }));
+    if ('seamBelow' in section.dataset) seams.push(app.makeSeam(section, { quiet, below: true }));
   }
 }
 function openPage() {
   const main = $('#main');
+  if (links.classList.contains('open')) toggleMenu(false);
+  // A colour still spreading belongs to the page before.
+  clearTimeout(standing);
+  app.layer?.halt();
   if (app.ground !== 'pending') {
     app.ground = 'pending';
     root.style.setProperty('--ground', colourOf('pending'));
@@ -162,14 +177,14 @@ function openPage() {
   app.page = pages[main.dataset.page]?.(main, app) || null;
   if (root.classList.contains('flat')) flatten();
   dressSeams();
-  if (app.stage) { app.stage.setPage(document); app.page?.start?.(); }
+  if (app.stage) { app.stage.setPage(main); app.page?.start?.(); }
   tone();
 }
 
 /** No 3D here, so show the picture of the console that each stand carries. */
 function flatten() {
   root.classList.add('flat');
-  for (const stand of document.querySelectorAll('[data-stand]')) {
+  for (const stand of $('#main').querySelectorAll('[data-stand]')) {
     const spare = stand.querySelector('noscript');
     if (spare) stand.innerHTML = spare.children.length ? spare.innerHTML : spare.textContent;
   }
@@ -190,7 +205,7 @@ async function startStage() {
     stage.player.still = app.still;
     app.stage = stage;
     stage.arrive();
-    stage.setPage(document);
+    stage.setPage($('#main'));
     const tick = now => { app.page?.frame?.(now); stage.frame(now); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     root.classList.add('live');
@@ -205,7 +220,7 @@ async function startStage() {
 async function startCells() {
   try {
     const cells = await import('./cells.js');
-    [app.layer, app.curtain] = await Promise.all([cells.makeGround($('#ground')), cells.makeCurtain($('#cells'))]);
+    [app.layer, app.wipe] = await Promise.all([cells.makeGround($('#ground')), cells.makeWipe($('#cells'))]);
     app.makeSeam = cells.makeSeam;
     dressSeams();
   } catch (error) {
@@ -215,5 +230,5 @@ async function startCells() {
 
 setStill(app.still);
 openPage();
-startRouter(app, openPage);
-startStage().then(startCells);
+const prepare = startRouter(app, openPage);
+startStage().then(startCells).then(prepare);
