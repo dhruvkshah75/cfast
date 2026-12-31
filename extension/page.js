@@ -55,6 +55,21 @@ export function readProblem() {
   };
 }
 
+// The problems linked from a contest's front page, in order.
+export function readContest() {
+  const base = location.pathname.match(/^\/(contest|gym)\/\d+(?=\/?$)/)?.[0];
+  const names = new Map();
+  for (const link of base ? document.querySelectorAll('a[href*="/problem/"]') : []) {
+    const [, index] = new URL(link.href).pathname.match(/\/problem\/([A-Za-z]\d*)$/) ?? [];
+    if (!index || !new URL(link.href).pathname.startsWith(`${base}/problem/`)) continue;
+    // Each problem is linked twice: once with its letter, once with its name.
+    const text = link.textContent.replace(/\s+/g, " ").trim();
+    if (!names.has(index) || names.get(index) === index) names.set(index, text || index);
+  }
+  if (names.size) return { state: "ready", problems: [...names].map(([index, name]) => ({ index, name })) };
+  return { state: /just a moment/i.test(document.title) ? "check" : "missing", url: location.href };
+}
+
 export function readSubmitPage() {
   if (/just a moment/i.test(document.title)) return { state: "check" };
   if (location.pathname.startsWith("/enter")) return { state: "login" };

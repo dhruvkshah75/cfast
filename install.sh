@@ -20,17 +20,17 @@ if ! time --version 2>&1 | command grep -q GNU; then
 fi
 
 mkdir -p "$HOME/.cf/tests" "$HOME/.local/bin"
-chmod +x "$repo/cf.py" "$repo/bridge.py"
+chmod +x "$repo/bin/cfast" "$repo/bin/cfast-bridge"
 destination="$HOME/.local/bin/cfast"
 if [ -e "$destination" ] && [ ! -L "$destination" ]; then
     echo "Refusing to replace a non-symlink: $destination" >&2
     exit 1
 fi
-ln -sfn "$repo/cf.py" "$destination"
-echo "Installed cfast -> $repo/cf.py"
+ln -sfn "$repo/bin/cfast" "$destination"
+echo "Installed cfast -> $repo/bin/cfast"
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) printf '%s\n' 'Add this line to ~/.bashrc (or ~/.zshrc), then open a new terminal:' 'export PATH="$HOME/.local/bin:$PATH"' ;;
 esac
 echo
-"$repo/cf.py" setup || true
+"$repo/bin/cfast" setup || true

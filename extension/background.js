@@ -1,6 +1,6 @@
 // Waits for requests from the cfast command and carries them out in this
 // browser. It talks only to the local cfast program, never to a server.
-import { clickSubmit, fillSubmitForm, readProblem, readSubmitPage, readVerdict } from "./page.js";
+import { clickSubmit, fillSubmitForm, readContest, readProblem, readSubmitPage, readVerdict } from "./page.js";
 
 const HOST = "com.cfast.bridge";
 const PAGES = ["https://codeforces.com/*", "https://*.codeforces.com/*"];
@@ -84,10 +84,14 @@ async function waitFor(tabId, func, accept, job, seconds = 25) {
   let deadline = Date.now() + seconds * 1000;
   let asked = false;
   let last = null;
+  let missingSince = null;
   while (Date.now() < deadline) {
     if (job.stopped && !job.committed) throw new Error("stopped");
     last = (await inTab(tabId, func)) ?? last;
     if (last && accept(last)) return last;
+    // A page that loaded without what we need will not grow it later.
+    missingSince = last?.state === "missing" ? missingSince ?? Date.now() : null;
+    if (missingSince && Date.now() - missingSince > 6000) return last;
     if (last?.state === "check" && !asked) {
       asked = true;
       deadline = Date.now() + 120_000;
@@ -142,6 +146,18 @@ chrome.action.onClicked.addListener(async (tab) => {
     title: ok ? `${pid} is ready. Run: cfast ${pid}` : "Open a Codeforces problem first",
   });
 });
+
+async function contest({ contest: id }, job) {
+  const [, gym, number] = id.match(/^(gym)?(\d+)$/);
+  const url = `https://codeforces.com/${gym ? "gym" : "contest"}/${number}`;
+  const tab = await chrome.tabs.create({ url, active: false });
+  const page = await waitFor(tab.id, readContest, (p) => p.state === "ready", job)
+    .finally(() => chrome.tabs.remove(tab.id).catch(() => {}));
+  if (page?.state !== "ready") {
+    throw new Error(`could not read contest ${id} from Codeforces. Check the number, and that it has started.`);
+  }
+  return { problems: page.problems };
+}
 
 // ---- Submitting -------------------------------------------------------------
 
@@ -208,4 +224,9 @@ async function submit({ pid, code, language }, job) {
   }
 }
 
-const operations = { ping: async () => true, samples, submit };
+const operations = {
+  ping: async () => chrome.runtime.getManifest().version, // cfast warns if it is outdated.
+  samples,
+  contest,
+  submit,
+};

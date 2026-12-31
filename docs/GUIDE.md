@@ -4,6 +4,9 @@ The details behind the [README](../README.md).
 
 - [Results](#results)
 - [Time and memory limits](#time-and-memory-limits)
+- [Watching and contests](#watching-and-contests)
+- [Stress testing](#stress-testing)
+- [Problems with many right answers](#problems-with-many-right-answers)
 - [Your template](#your-template)
 - [Your own test cases](#your-own-test-cases)
 - [Saved tests and cleanup](#saved-tests-and-cleanup)
@@ -52,9 +55,68 @@ cfast uses the problem's own limits, or 5 seconds and 256 MiB if it has none.
 
 Your computer is not the Codeforces judge, so times will differ.
 
+## Watching and contests
+
+`cfast watch` tests whichever `.cpp` you save in the current folder.
+`cfast watch 1032D` follows one file and tests it right away. Press Ctrl+C to stop.
+
+`cfast contest 1900` opens the contest page, creates `1900/1900A.cpp` and so on,
+and loads every problem's samples. Files you already have are kept. Gym contests
+work too: `cfast contest gym102001`. Add `--save` to keep the samples on disk.
+
+## Stress testing
+
+```bash
+cfast stress 1032D
+```
+
+You need two extra files next to `1032D.cpp`. If they are missing, cfast creates
+them with instructions inside. Both can be C++ (`.cpp`) or Python (`.py`).
+
+| File | Job |
+| --- | --- |
+| `1032D_gen.cpp` | Prints one random input. It gets a different seed as its first argument each time |
+| `1032D_brute.cpp` | A slow, simple solution that you are sure is right |
+
+For example, `1032D_gen.py` could be:
+
+```python
+import random, sys
+random.seed(int(sys.argv[1]))
+n = random.randint(1, 5)
+print(n)
+print(*(random.randint(-9, 9) for _ in range(n)))
+```
+
+Keep the inputs small, so that a failing case is easy to understand. cfast stops
+at the first difference, crash or timeout and saves that input as one of your own
+test cases. Change the number of tests with `--count 1000`, or the first seed with
+`--seed 5000`. Limits are 5 seconds and 256 MiB unless you set others.
+
+## Problems with many right answers
+
+Some problems accept any valid answer. For those, write a checker and save it as
+`1032D_checker.py` or `1032D_checker.cpp` next to your solution. cfast then uses it
+automatically for testing, submitting and stress testing.
+
+A checker gets three files: the input, your output, and the expected output. It
+exits with `0` if your answer is right and `1` if not. Anything it prints is shown.
+
+```python
+import sys
+
+given, output, expected = (open(path).read().split() for path in sys.argv[1:])
+if sorted(output) != sorted(expected):
+    print("not a permutation of the expected numbers")
+    sys.exit(1)
+```
+
+Checkers written with testlib work too, if `testlib.h` is in the same folder.
+Use `--checker FILE` for a checker with another name.
+
 ## Your template
 
-`cfast new` copies `template.cpp`. To use your own, save it as
+`cfast new` copies `templates/solution.cpp`. To use your own, save it as
 `~/.cf/template.cpp`.
 
 The included template has a `dbg(x, y)` macro that prints values with their line
@@ -131,14 +193,31 @@ no longer used and you can delete it.
 ## How it works
 
 ```text
-cfast  <-- private socket -->  bridge.py  <-- native messaging -->  extension  -->  Codeforces tab
+cfast command  <-- private socket -->  bridge  <-- native messaging -->  extension  -->  Codeforces tab
 ```
+
+cfast uses only the Python standard library. JavaScript is used only where the
+browser requires it.
+
+| Folder | What is inside |
+| --- | --- |
+| `cfast/` | The Python package |
+| `cfast/commands/` | One file per command: `test`, `watch`, `stress`, `contest`, `submit`, ... |
+| `cfast/browser/` | The bridge between the command and the extension |
+| `extension/` | The browser extension |
+| `templates/` | Starting files for solutions, generators and slow solutions |
+| `tests/` | Tests for the command, and `tests/e2e/` for the whole chain in a real browser |
+| `tools/` | Scripts that draw the logo and record the README clip |
+| `website/` | The product website |
+
+The most useful files to know:
 
 | File | Job |
 | --- | --- |
-| `cf.py` | The command: compiles, runs, compares, and prints |
-| `bridge.py` | Started by the browser; passes messages between cfast and the extension |
-| `extension/background.js` | Finds or opens tabs and carries out each request |
+| `cfast/runner.py` | Runs a program with limits and measures it |
+| `cfast/judge.py` | Compares outputs and decides the verdict |
+| `cfast/samples.py` | Decides where samples come from |
+| `cfast/store.py` | Saved samples and your own test cases |
 | `extension/page.js` | Reads the Codeforces pages. **If Codeforces changes its layout, fix it here** |
 
 The bridge opens no network port. Its socket can be used only by your own user
@@ -147,10 +226,11 @@ account, and only the cfast extension can start it.
 ### Tests
 
 ```bash
-python3 dev/test_cfast.py   # the command
-node dev/e2e.js             # command + bridge + extension in a real Chromium
-node dev/record-demo.js     # record the README clip and screenshots again
+python3 -m unittest                             # the command; no setup needed
+python3 -m unittest tests.e2e.test_browser      # the whole chain in a real Chromium
+python3 tools/record_demo.py                    # record the README clip again
 ```
 
-The last two need [Playwright](https://playwright.dev). They use a local practice
-page (`dev/mock-codeforces.js`) and cannot reach the real site.
+The last two need [Playwright](https://playwright.dev/python/):
+`pip install playwright && playwright install chromium`. They use a local practice
+page (`tests/e2e/mock_codeforces.py`) and cannot reach the real site.
