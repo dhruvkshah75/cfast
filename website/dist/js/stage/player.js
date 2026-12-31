@@ -38,7 +38,7 @@ export function chapters(output) {
     if (/^test /.test(t)) {
       const stats = /\(([\d.]+)s CPU, ([\d.]+)s wall, ([\d.]+) MiB/.exec(t) || [];
       tests.push({ lines: [line], pass: / OK \(/.test(t), cpu: Number(stats[1] || 0), memory: Number(stats[3] || 0) });
-    } else if (/^(PASSED|FAILED)/.test(t)) tail.push(line);
+    } else if (tail.length || /^(PASSED|FAILED)/.test(t)) tail.push(line);
     else if (tests.length && !tail.length) tests[tests.length - 1].lines.push(line);
     else head.push(line);
   }
@@ -61,6 +61,8 @@ export class Player {
     this.lift = new Spring(0, 130, 12);
     this.tilt = new Spring(0, 150, 9);
     this.shake = 0;
+    this.guard = new Spring(0, 120, 13);
+    this.throw = new Spring(0, 420, 26);
     this.slides = [];
     this.sweep = null;
     this.pulse = false;
@@ -81,9 +83,12 @@ export class Player {
 
   /** Stop whatever is going on and put every moving part back. */
   reset() {
-    this.queue.length = 0;
+    this.queue = [];
     this.clock = 0;
     this.busy = false;
+    this.away = false;
+    this.guard.target = this.throw.target = 0;
+    this.machine.watch(false);
     this.pulse = false;
     this.sweep = null;
     this.slips.length = 0;
@@ -160,13 +165,9 @@ export class Player {
     if (instant) { screen.show([[PROMPT, ['', command]], ...lines], false); end(); return; }
     this.busy = true;
     screen.show([[PROMPT]], true);
-    let t = 0.1;
-    for (let i = 0; i < command.length; i++) {
-      this.at(t, () => { if (i < 5) this.tap(command[i]); screen.replaceLast([PROMPT, ['', command.slice(0, i + 1)]]); });
-      t += i < 5 ? 0.06 : 0.024;
-    }
-    this.at(t + 0.06, () => { this.tap('Enter', 0.12); screen.cursor = false; });
-    t += 0.22;
+    let t = this.typeOut(command, 0.1);
+    this.at(t, () => { this.tap('Enter', 0.12); screen.cursor = false; });
+    t += 0.16;
     lines.forEach((line, i) => this.at(t + i * 0.11, () => screen.print(line)));
     this.at(t + lines.length * 0.11, end);
   }
@@ -175,11 +176,14 @@ export class Player {
    * Play a run. `typed` presses the letter keys first; without it the run
    * starts at Enter. `program` is { output, spent, effect }.
    */
-  play(program, { typed = true, instant = false } = {}) {
+  play(program, { typed = true, instant = false, append = false } = {}) {
     const { machine } = this;
-    const { screen, strip } = machine;
+    const { screen } = machine;
     const story = chapters(program.output);
+    const command = program.command || 'cfast';
+    const before = append ? screen.lines.slice() : null;
     this.reset();
+    if (append) machine.watch(true);
     this.finished = false;
     this.typed = '';
     this.busy = true;
@@ -187,8 +191,9 @@ export class Player {
     this.onState('running');
 
     if (instant) {
-      screen.show([[PROMPT, ['', 'cfast']], ...parse(program.output)], false);
+      screen.show([...(before || [[PROMPT, ['', command]]]), ...parse(program.output)], false);
       story.tests.forEach((test, i) => machine.lamp(i, test.pass ? 'pass' : 'fail'));
+      if (program.effect === 'submit') { this.guard.jump(1); this.throw.jump(1); }
       const last = story.tests[story.tests.length - 1];
       if (last) { this.cpu.jump(last.cpu / this.limits.cpu); this.memory.jump(last.memory / this.limits.memory); }
       this.debug(story.tests, true);
@@ -197,17 +202,16 @@ export class Player {
     }
 
     let t = 0.06;
-    screen.cursor = true;
-    screen.show([[PROMPT, ['', typed ? '' : 'cfast']]], true);
-    if (typed) {
-      [...'cfast'].forEach((letter, i) => this.at(t + i * 0.075, () => {
-        this.tap(letter);
-        screen.replaceLast([PROMPT, ['', 'cfast'.slice(0, i + 1)]]);
-      }));
-      t += 0.075 * 5 + 0.09;
+    if (append) {
+      // Saving the file is enough; nobody touches the keys.
+      screen.show(before, false);
+      t += 0.2;
+    } else {
+      screen.show([[PROMPT, ['', typed ? '' : command]]], true);
+      if (typed) t = this.typeOut(command, t);
+      this.at(t, () => { this.tap('Enter', 0.13); screen.cursor = false; });
+      t += 0.12;
     }
-    this.at(t, () => { this.tap('Enter', 0.13); screen.cursor = false; });
-    t += 0.12;
     const say = line => { screen.print(line); this.onPrint(line); };
     for (const line of story.head) {
       const text = line.map(run => run[1]).join('');
@@ -239,7 +243,128 @@ export class Player {
       t += 0.1;
     });
     if (program.effect === 'reject') this.at(t - 0.05, () => { this.lift.speed = 3.2; this.shake = 0.3; });
-    this.at(t, () => { story.tail.forEach(say); this.finish(story); });
+    this.at(t, () => say(story.tail[0]));
+    const rest = story.tail.slice(1);
+    if (program.effect === 'submit') t = this.send(t, rest, say);
+    else {
+      if (program.effect === 'locked') this.at(t + 0.3, () => { this.guard.speed = 3.4; this.shake = 0.25; });
+      rest.forEach((line, i) => this.at(t + 0.35 + i * 0.1, () => say(line)));
+      if (rest.length) t += 0.4 + rest.length * 0.1;
+    }
+    this.at(t, () => this.finish(story));
+  }
+
+  /** Type a command: real keys for `cfast`, and the rest just appears. */
+  typeOut(command, t) {
+    const { screen } = this.machine;
+    for (let i = 0; i < command.length; i++) {
+      this.at(t, () => { if (i < 5) this.tap(command[i]); screen.replaceLast([PROMPT, ['', command.slice(0, i + 1)]]); });
+      t += i < 5 ? 0.075 : 0.024;
+    }
+    return t + 0.08;
+  }
+
+  /**
+   * Everything passed, so the guard opens and the code goes out. The solution
+   * leaves its slot while the judge has it, and comes back with the verdict.
+   */
+  send(t, lines, say) {
+    const [submitting, waiting, running, verdict, ...more] = lines;
+    this.at(t + 0.25, () => { this.guard.target = 1; });
+    this.at(t + 0.8, () => { this.throw.target = 1; this.shake = 0.22; say(submitting); });
+    this.at(t + 1.25, () => { this.away = true; this.lift.target = 11; say(waiting); });
+    this.at(t + 2.1, () => say(running));
+    this.at(t + 3.2, () => { this.away = false; this.lift.target = 0; this.lift.speed = -14; });
+    this.at(t + 3.55, () => { this.shake = 0.5; say(verdict); more.forEach(say); });
+    return t + 3.6;
+  }
+
+  /** cfast watch, waiting for a save. */
+  watching(command, line) {
+    const { screen } = this.machine;
+    this.reset();
+    this.typed = '';
+    this.finished = false;
+    this.busy = true;
+    this.machine.light('pending');
+    this.onState('pending');
+    const on = () => { this.machine.watch(true); this.busy = false; };
+    if (this.still) { screen.show([[PROMPT, ['', command]], line], false); on(); return; }
+    screen.show([[PROMPT]], true);
+    const t = this.typeOut(command, 0.1);
+    this.at(t, () => { this.tap('Enter', 0.12); screen.cursor = false; });
+    this.at(t + 0.2, () => { screen.print(line); on(); });
+  }
+
+  /**
+   * cfast stress: random cards rush through until one disagrees. The ones that
+   * pass are gone; the one that fails is kept.
+   */
+  storm(program, dealt, { instant = false } = {}) {
+    const { machine } = this;
+    const { screen } = machine;
+    const lines = parse(program.output);
+    const split = lines.findIndex(line => /^test seed/.test(line.map(run => run[1]).join('')));
+    machine.deal(dealt);
+    this.reset();
+    this.typed = '';
+    this.busy = true;
+    machine.light('pending');
+    this.onState('running');
+    const last = dealt.length - 1;
+    const end = () => {
+      machine.keep(machine.cards[last], 'custom/1');
+      this.finish({ pass: false });
+    };
+    if (instant) {
+      screen.show([[PROMPT, ['', program.command]], ...lines], false);
+      for (let i = 0; i < last; i++) { machine.lamp(i, 'pass'); this.slides[i].jump(1); machine.cards[i].slide = 1; }
+      machine.placeCards();
+      end();
+      return;
+    }
+    screen.show([[PROMPT]], true);
+    let t = this.typeOut(program.command, 0.08);
+    this.at(t, () => { this.tap('Enter', 0.12); screen.cursor = false; });
+    t += 0.15;
+    lines.slice(0, split).forEach((line, i) => this.at(t + i * 0.3, () => { screen.print(line); this.pulse = i === 0; }));
+    t += split * 0.3 + 0.15;
+    dealt.forEach((_, i) => {
+      this.at(t, () => {
+        this.slides[i].target = 1;
+        this.slides[i].speed = 9;
+        this.cpu.target = 0.02 + 0.05 * (i % 3);
+        this.memory.target = 0.014 + 0.006 * (i % 2);
+      });
+      if (i < last) this.at(t + 0.13, () => machine.lamp(i, 'pass'));
+      t += 0.17;
+    });
+    t += 0.16;
+    this.at(t, () => { this.shake = 0.7; this.slides[last].target = 0; this.slides[last].speed = -8; this.cpu.target = 0; });
+    lines.slice(split).forEach((line, i) => this.at(t + i * 0.045, () => screen.print(line)));
+    this.at(t + 0.1, () => this.debug([{ lines: lines.slice(split) }]));
+    t += (lines.length - split) * 0.045 + 0.05;
+    this.at(t, end);
+  }
+
+  /** Drop a contest's cartridges onto the table, one after another. */
+  tumble() { this.machine.row.forEach((spare, i) => { spare.lift = 9; spare.fall = { wait: i * 0.14, speed: 0 }; }); this.moved = true; }
+  landRow(dt) {
+    let falling = false;
+    for (const spare of this.machine.row) {
+      const { fall } = spare;
+      if (!fall) continue;
+      falling = true;
+      fall.wait -= dt;
+      if (fall.wait > 0) continue;
+      fall.speed += 34 * dt;
+      spare.lift -= fall.speed * dt;
+      if (spare.lift <= 0) {
+        spare.lift = 0;
+        if (fall.speed > 3) fall.speed *= -0.2; else spare.fall = null;
+      }
+    }
+    return falling;
   }
 
   debug(tests, still = false) {
@@ -320,6 +445,11 @@ export class Player {
     }
     active = this.lift.step(dt) || active;
     active = this.tilt.step(dt) || active;
+    active = this.guard.step(dt) || active;
+    active = this.throw.step(dt) || active;
+    this.machine.guard = Math.max(0, this.guard.value);
+    this.machine.thrown = this.throw.value;
+    if (this.landRow(dt)) active = true;
     this.machine.dials.cpu.value = this.cpu.value;
     this.machine.dials.memory.value = this.memory.value;
     this.machine.jolt.lift = Math.max(0, this.lift.value);

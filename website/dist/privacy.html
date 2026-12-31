@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy | cfast</title>
-  <meta name="description" content="What the cfast website and the cfast tool do with your data.">
+  <meta name="description" content="What the cfast website, the cfast tool and its browser extension do with your data.">
   <meta name="theme-color" content="#ffc933">
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,7 +26,7 @@
   <div id="cells" aria-hidden="true" hidden></div>
 
   <header class="bar">
-    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg>cfast</a>
     <nav class="links" id="links" aria-label="Main">
       <a href="index.html#samples">How it works</a>
       <a href="commands.html">Commands</a>
@@ -45,12 +45,14 @@
           <p class="lead">This site has no analytics, ads, cookies, forms or accounts.</p>
         </header>
         <h2>The website</h2>
-        <p>Fonts, scripts and images come from the same address as the page. The console reacts to your typing so its keys can move, and nothing you type is stored or sent anywhere. Its screen replays recorded output. It never runs or uploads your code. Copy buttons use your clipboard only when you press them.</p>
+        <p>Fonts, scripts and images come from the same address as the page. The console reacts to your typing so its keys can move, and nothing you type is stored or sent anywhere. Its screen replays recorded output. It never runs, uploads or submits your code. Copy buttons use your clipboard only when you press them.</p>
         <p>The hosting provider may process ordinary request information, such as your IP address and browser, to serve and protect the site. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a> for the public website, and <a href="https://openai.com/policies/privacy-policy/">OpenAI’s privacy policy</a> for the separate private Sites preview.</p>
         <h2>The tool</h2>
-        <p>cfast keeps imported samples, limits and custom cases on your computer. The listener accepts connections only from your own machine, and tests run locally. The installer downloads Python packages from their package repository.</p>
+        <p>Your code is compiled and tested on your computer. It leaves only when you run <code>cfast submit</code>, which sends it to Codeforces from your own account. The installer downloads nothing.</p>
+        <h2>The extension</h2>
+        <p>It works only on Codeforces pages and talks only to cfast on your computer, without opening a network port. It never asks for your password. Samples stay in your browser’s memory until you close it, unless you choose to save them.</p>
         <h2>Other sites</h2>
-        <p>GitHub, Codeforces and the browser extension have their own privacy practices. Following links to them is up to you.</p>
+        <p>GitHub, Codeforces and other extensions have their own privacy practices.</p>
         <h2>Questions</h2>
         <p><a href="https://github.com/dhruvkshah75/cfast/issues">Open an issue on GitHub</a>. Please don’t post private code, passwords or other sensitive information there.</p>
       </div>

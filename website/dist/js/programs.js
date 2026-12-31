@@ -1,14 +1,14 @@
 /*
- * The solutions to problem 1A that the console can run. `line` is the part of
- * the program that decides the result, `output` is what cfast printed for it.
- * `spent` is how long the card stays in the machine, `effect` how it reacts.
+ * What the console can run. `line` is the part of a solution to problem 1A
+ * that decides the result, and `output` is what cfast printed for it. `spent`
+ * is how long a card stays in the machine and `effect` how the machine reacts.
  */
 import { runs } from './runs.js';
 
 export const programs = {
   ok: {
     label: 'Correct', output: runs.ok, spent: 0.2,
-    line: "cout << ((n + a - 1) / a) * ((m + a - 1) / a);",
+    line: 'cout << ((n + a - 1) / a) * ((m + a - 1) / a);',
     note: 'Everything matches, so the run ends green. You still see what was printed and what was expected, even on a pass.'
   },
   wa: {
@@ -42,29 +42,29 @@ export const programs = {
     note: 'A missing semicolon. Nothing runs, and you see g++’s own message with the line to fix.'
   },
   sample: { output: runs.sample, spent: 0.2 },
-  overflow: { output: runs.overflow, spent: 0.24 },
-  fixed: { output: runs.fixed, spent: 0.24 }
+  stress: { command: 'cfast stress 1A', output: runs.stress },
+  // A watch session: its first line appears at once, the rest after a save.
+  watch: { command: 'cfast watch', output: runs.watch.split('\n').slice(1).join('\n').split('\n\nstopped')[0], spent: 0.2 },
+  submit: { command: 'cfast submit 1A', output: runs.submit, spent: 0.2, effect: 'submit' },
+  refused: { command: 'cfast submit 1A', output: runs.refused, spent: 0.2, effect: 'locked' }
 };
+export const watching = runs.watch.split('\n')[0];
 
 export const SAMPLE = { name: '1', input: '6 6 4', output: '4' };
-export const BIG = { name: 'custom/1', input: '1000000000 1000000000 1', output: '1000000000000000000' };
+export const FOUND = { name: 'custom/1', input: '19773 682555 1', output: '13496160015' };
 
-/** Problems the green plus imports, in order, matching sessions.listen. */
+/** Problems for the extension button to load, with their samples. */
 export const imports = [
   { id: '1A', cards: [SAMPLE] },
   { id: '4C', cards: [{ name: '4C/1', input: '4 abacaba acaba …', output: 'OK OK abacaba1 OK' }, { name: '4C/2', input: '6 first first …', output: 'OK first1 OK …' }] },
   { id: '455A', cards: [{ name: '455A/1', input: '2  1 2', output: '2' }, { name: '455A/2', input: '3  1 2 3', output: '4' }, { name: '455A/3', input: '9  1 2 1 3 2 2 …', output: '10' }] },
   { id: '1B', cards: [{ name: '1B/1', input: '2 R23C55 BC23', output: 'BC23 R23C55' }] },
-  { id: '2B', cards: [{ name: '2B/1', input: '3  1 2 3  4 5 6 …', output: '0 DDRR' }] }
+  { id: '1C', cards: [{ name: '1C/1', input: '0 0  1 1  0 1', output: '1.00000000' }] }
 ];
 
-/** Names and ratings from the Codeforces problemset. */
+/** Contest 1, with names and ratings from the Codeforces problemset. */
 export const files = {
   '1A': { file: '1A.cpp', name: 'Theatre Square', rating: 1000 },
-  '4C': { file: '4C.cpp', name: 'Registration System', rating: 1300 },
-  '455A': { file: '455A.cpp', name: 'Boredom', rating: 1500 },
   '1B': { file: '1B.cpp', name: 'Spreadsheet', rating: 1600 },
-  '2B': { file: '2B.cpp', name: 'The least round way', rating: 2000 },
-  '1C': { file: '1C.cpp', name: 'Ancient Berland Circus', rating: 2100 },
-  '145E': { file: '145E.cpp', name: 'Lucky Queries', rating: 2400 }
+  '1C': { file: '1C.cpp', name: 'Ancient Berland Circus', rating: 2100 }
 };

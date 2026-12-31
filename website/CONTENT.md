@@ -1,50 +1,58 @@
 # Content and design notes
 
-Source of truth: the repository README, `cf.py`, and `install.sh`. This file
+Source of truth: the repository README, `docs/GUIDE.md`, and the code. This file
 records what the site may claim and why it looks the way it does.
 
 ## Who it is for
 
-C++ competitive programmers on Linux or WSL who solve in their own editor. The
-one thing the site wants them to do is install the tool.
+C++ competitive programmers on Linux who solve in their own editor. The one thing
+the site wants them to do is install the tool.
 
 ## Facts, in order of importance
 
-1. Bare `cfast` compiles and tests the most recently saved `.cpp` in the current
-   folder. That is six keystrokes including Enter, which is the headline.
-2. `cfast listen` receives samples and limits from Competitive Companion on port
-   27121. It accepts connections only from the same machine.
-3. Solutions stay in the user's folders. Samples and custom cases live under
-   `~/.cf/tests/<ID>/`. Compiled programs are deleted after each run.
-4. Each test shows got and expected output, CPU time, wall time and peak memory,
+1. Bare `cfast` compiles and tests the `.cpp` saved last in the current folder.
+   That is six keystrokes including Enter, which is the headline.
+2. The cfast extension loads a problem's samples and limits with one click. If it
+   wasn't pressed, cfast reads the open tab or opens the page for a moment.
+3. `cfast submit` tests first and sends the code only if every case passes. It uses
+   the browser where the user is already logged in, never asks for a password,
+   presses Submit once and never retries.
+4. `cfast watch` tests on every save. `cfast contest` creates a folder with a file
+   for every problem. `cfast stress` compares with a slow solution on random
+   inputs and keeps the case that fails.
+5. Each test shows got and expected output, CPU time, wall time and peak memory,
    on passes as well as failures. Debug output is separate from checked output.
-5. Verdicts are OK, WA, TLE, MLE, RE and OLE. A compile error stops the run.
-6. Limits come from the problem and can be overridden. The memory limit is a hard
+6. Verdicts are OK, WA, TLE, MLE, RE and OLE. A compile error stops the run.
+7. Limits come from the problem and can be overridden. The memory limit is a hard
    cap on address space, so a program that asks for too much normally fails to
    allocate and is reported as RE with an explanation. The site shows that real
    result and doesn't invent an MLE one.
-7. Custom cases survive importing a problem again. Cleanup only previews until
-   `--yes`. A full reset also deletes custom cases.
-8. It needs Linux or WSL, Python 3.10+, a C++20 `g++`, GNU time, prlimit and Git.
-   Saved cases run offline.
-9. Interactive problems, file input and output, and special checkers are not
-   supported. Passing locally doesn't guarantee acceptance.
+8. Samples stay in the browser until it closes unless saved with `--save`. Cleanup
+   only previews until `--yes`.
+9. It needs Linux, Python 3.10+, a C++20 `g++`, GNU time and prlimit, and Chrome,
+   Chromium, Brave, Edge or Vivaldi. With Firefox, WSL, Snap or Flatpak browsers it
+   can test but not submit, using Competitive Companion.
+10. Interactive problems, file input and output, and other languages are not
+    supported. Problems with many right answers need a checker. Passing locally
+    doesn't guarantee acceptance.
 
 No license, testimonials, user counts, benchmarks or exact judge parity are
-claimed. The repository doesn't currently contain a license.
+claimed. The repository doesn't currently contain a license. Anyone thinking of
+using cfast in a rated contest is told to check the current Codeforces rules.
 
 ## The running example
 
-Problem 1A, Theatre Square. Its sample passes with `int`, and a billion by a
-billion overflows, which makes the case for custom tests with a bug most readers
-have met. Ratings on the cartridges are from the Codeforces problemset.
+Problem 1A, Theatre Square. Its sample passes with `int`, but large inputs
+overflow, a bug most readers have met. The tour tells it as one story: stress finds
+the overflow on its seventh random test, watch re-tests the fix on save, and submit
+refuses the bug but sends the fix. All of it is recorded output.
 
 ## Landing page
 
 Hero with a live run, then a tour where each section is one part of the console:
-importing samples, your own file, every way a run can end, limits, debug output,
-and the overflow story. Then the five commands, a short install, questions, and
-a closing call to install.
+loading samples, your files and a whole round, every way a run can end, limits,
+debug output, stress, watch and submit. Then the other commands, a short install,
+questions, and a closing call to install.
 
 ## Design
 
@@ -53,6 +61,8 @@ a closing call to install.
 - **Colour is state.** Amber `#ffc933` is waiting, mint `#b9efcd` passed, blush
   `#ffc9bf` failed. Everything else is black and white. Cartridges use the
   Codeforces rank colours.
+- **Mark.** A flat version of the project logo: a dark window with `>` and a green
+  tick. The extension button on the page uses the same mark.
 - **Type.** Special Gothic Expanded One for headings and keycaps, Special Gothic
   for text, Spline Sans Mono for code and the screen.
 - **Buttons are keys.** They have a thick lower edge and sink when pressed.

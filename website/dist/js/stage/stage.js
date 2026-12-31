@@ -25,19 +25,24 @@ const rad = MathUtils.degToRad;
 const SHOTS = {
   hero: { at: [-0.75, 0.1, -0.1], az: -15, el: 52, w: 13.7, h: 10.2, narrow: { at: [-0.95, 0.1, -0.1], az: -12, el: 58, w: 13.2, h: 10 } },
   samples: { at: [-5.1, -0.3, -0.95], az: -34, el: 46, w: 7.4, h: 6.2, narrow: { at: [-5.4, -0.3, -0.95], w: 6.2, h: 4.6 } },
-  file: { at: [-0.9, 0.55, -2.3], az: -20, el: 28, w: 7.8, h: 6, tray: 0, narrow: { at: [-1.5, 0.75, -2.6], w: 5.6, h: 4.2 } },
+  file: { at: [0, -0.2, 2.2], az: -11, el: 54, w: 12, h: 10.6, tray: 0, row: 1, narrow: { at: [0, -0.2, 2.2], w: 11.4, h: 9.4 } },
   verdict: { at: [0, 0, -0.35], az: 0, el: 68, w: 11.4, h: 8, tray: 0, narrow: { at: [-1.45, 0, -1.0], el: 72, w: 6.9, h: 4 } },
   limits: { at: [3.1, 0, -1.35], az: -16, el: 58, w: 5.6, h: 4.8, tray: 0, narrow: { at: [3.45, 0, -1.5], w: 4.2, h: 2.9 } },
   stderr: { at: [1.9, 0, -0.45], az: 14, el: 56, w: 8, h: 5.6, tray: 0, narrow: { at: [3.3, 0, 0], w: 4.4, h: 2.9 } },
-  custom: { at: [-1.5, 0, -0.5], az: -9, el: 62, w: 12.7, h: 8, narrow: { at: [-2.6, 0, -1], w: 9.6, h: 4.6 } },
-  end: { at: [-0.5, 0.1, 0], az: 19, el: 47, w: 13.4, h: 9.8, narrow: { w: 13, h: 9.6 } },
+  stress: { at: [-1.5, 0, -0.5], az: -9, el: 62, w: 12.7, h: 8, narrow: { at: [-2.6, 0, -1], w: 9.6, h: 4.6 } },
+  watch: { at: [0, 0, -0.2], az: -9, el: 60, w: 11.4, h: 8.2, tray: 0, narrow: { at: [-1.2, 0, -0.8], az: 0, el: 70, w: 7.4, h: 4.4 } },
+  submit: { at: [1.5, 0.3, -0.1], az: 12, el: 51, w: 13, h: 8.4, tray: 0, dock: 1, narrow: { at: [4.4, 0.3, 0], az: 12, w: 7.4, h: 4.8 } },
+  end: { at: [0.7, 0.1, 0], az: 19, el: 47, w: 15.6, h: 10.4, dock: 1, narrow: { w: 15.4, h: 10 } },
 install: { at: [-0.9, 0.8, -0.1], az: -27, el: 24, w: 14.4, h: 12.4, narrow: { w: 15.6, h: 13 } },
   installed: { at: [-0.95, 0.1, -0.2], az: -16, el: 50, w: 13.2, h: 9.8 },
   'c-run': { at: [0, 0, -0.35], az: 7, el: 64, w: 11.4, h: 8.4, tray: 0, narrow: { w: 11.2, h: 7.6 } },
-  'c-listen': { at: [-1.5, 0, -0.7], az: -13, el: 58, w: 13.2, h: 9 },
-  'c-new': { at: [-0.3, 0.35, -1.1], az: -10, el: 46, w: 11, h: 8, tray: 0 },
-  'c-add': { at: [-1.9, 0, -0.8], az: -8, el: 60, w: 12.4, h: 8.4 },
+  'c-watch': { at: [0, 0, -0.2], az: -9, el: 60, w: 11.4, h: 8.2, tray: 0 },
+  'c-submit': { at: [1.3, 0.2, 0], az: -13, el: 50, w: 13.6, h: 9.4, tray: 0, dock: 1 },
+  'c-stress': { at: [-1.4, 0, -0.6], az: -9, el: 60, w: 13.2, h: 8.8 },
+  'c-contest': { at: [0, -0.2, 2.2], az: 8, el: 55, w: 12.2, h: 10.8, tray: 0, row: 1 },
+  'c-files': { at: [-1.2, 0, -0.7], az: -13, el: 58, w: 13.2, h: 9 },
   'c-clean': { at: [0, 0, -0.5], az: 10, el: 60, w: 11.2, h: 8.2, tray: 0 },
+  'c-setup': { at: [0, 0, -0.35], az: -6, el: 62, w: 11.6, h: 8.4, tray: 0 },
   privacy: { at: [1.6, -0.1, 1.5], az: 24, el: 40, w: 9.6, h: 7.4, tray: 0, narrow: { at: [1.9, -0.1, 1.9], w: 7.4, h: 5 } },
   terms: { at: [2.3, 0, -0.7], az: -20, el: 48, w: 8.4, h: 6.6, tray: 0, narrow: { at: [2.9, 0, -0.9], w: 6.4, h: 4.2 } },
   lost: { at: [-1, 0.1, -0.5], az: -13, el: 50, w: 13.2, h: 9.4 }
@@ -183,7 +188,7 @@ export class Stage {
   frameShot(name, area) {
     const base = SHOTS[name] || SHOTS.hero;
     const shot = this.narrow && base.narrow ? { ...base, ...base.narrow } : base;
-    return { name, at: shot.at, az: shot.az, el: shot.el, scale: Math.min(area.w / shot.w, area.h / shot.h), x: area.x, y: area.y, tray: shot.tray ?? 1, floor: area.floor };
+    return { name, at: shot.at, az: shot.az, el: shot.el, scale: Math.min(area.w / shot.w, area.h / shot.h), x: area.x, y: area.y, tray: shot.tray ?? 1, dock: shot.dock ?? 0, row: shot.row ?? 0, floor: area.floor };
   }
 
   blend(a, b, t) {
@@ -192,7 +197,7 @@ export class Stage {
       at: a.at.map((v, i) => mix(v, b.at[i], t)),
       az: mix(a.az, b.az, t), el: mix(a.el, b.el, t),
       scale: Math.exp(mix(Math.log(a.scale), Math.log(b.scale), t)),
-      x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), tray: mix(a.tray, b.tray, t), floor: mix(a.floor, b.floor, t)
+      x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), tray: mix(a.tray, b.tray, t), dock: mix(a.dock, b.dock, t), row: mix(a.row, b.row, t), floor: mix(a.floor, b.floor, t)
     };
   }
 
@@ -232,9 +237,11 @@ export class Stage {
       chase('az', 0.004); chase('el', 0.004); chase('scale', 0.004); chase('x', 0.04);
       if (this.narrow && !this.gliding) { if (rig.y !== goal.y) { rig.y = goal.y; moving = true; } }
       else { chase('y', 0.04); if (Math.abs(rig.y - goal.y) < 1) this.gliding = false; }
-      const tray = rig.tray;
-      chase('tray', 0.002);
-      if (rig.tray !== tray) this.dirty = true;
+      for (const part of ['tray', 'dock', 'row']) {
+        const before = rig[part];
+        chase(part, 0.002);
+        if (rig[part] !== before) this.dirty = true;
+      }
       goal.at.forEach((v, i) => {
         const gap = v - rig.at[i];
         if (Math.abs(gap) < 0.0004) rig.at[i] = v;
@@ -242,6 +249,8 @@ export class Stage {
       });
     }
     this.machine.reach = this.rig.tray;
+    this.machine.docked = this.rig.dock;
+    this.machine.laid = this.rig.row;
     const drift = 1 - Math.exp(-dt * 5);
     const dx = this.leanTo.x - this.lean.x, dy = this.leanTo.y - this.lean.y;
     if (Math.abs(dx) + Math.abs(dy) > 0.0006) { this.lean.x += dx * drift; this.lean.y += dy * drift; moving = true; }

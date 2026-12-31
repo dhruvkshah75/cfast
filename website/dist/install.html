@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Install cfast</title>
-  <meta name="description" content="Install cfast on Linux or WSL: get the tools, clone the repository, run the installer and connect Competitive Companion. Includes fixes for common errors.">
+  <meta name="description" content="Install cfast on Linux: clone it, run the installer, add the browser extension and check the connection. Includes Firefox, WSL and fixes for common errors.">
   <meta name="theme-color" content="#ffc933">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Install cfast">
-  <meta property="og:description" content="Install cfast on Linux or WSL: get the tools, clone the repository, run the installer and connect Competitive Companion. Includes fixes for common errors.">
+  <meta property="og:description" content="Install cfast on Linux: clone it, run the installer, add the browser extension and check the connection. Includes Firefox, WSL and fixes for common errors.">
   <meta property="og:url" content="https://cfast.vercel.app/install.html">
   <meta property="og:image" content="https://cfast.vercel.app/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,7 +32,7 @@
   <div id="cells" aria-hidden="true" hidden></div>
 
   <header class="bar">
-    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg>cfast</a>
     <nav class="links" id="links" aria-label="Main">
       <a href="index.html#samples">How it works</a>
       <a href="commands.html">Commands</a>
@@ -48,34 +48,33 @@
       <div class="column">
         <header class="top">
           <h1>Install cfast</h1>
-          <p class="lead">Four steps, and you only do them once.</p>
+          <p class="lead">Three steps, once. You need Linux, Python 3.10 or newer, <code>g++</code>, and Chrome, Chromium, Brave, Edge or Vivaldi.</p>
         </header>
         <ol class="steps">
           <li data-step data-stop="install">
-            <h2>Get the tools</h2>
-            <p>You need Linux or WSL, Python 3.10 or newer, a <code>g++</code> that supports C++20, Git, GNU <code>time</code> and <code>prlimit</code>. On Ubuntu or Debian, one line covers it:</p>
-            <div class="copy"><pre class="term"><code id="tools">sudo apt install python3 python3-venv g++ git time util-linux</code></pre><button type="button" data-copy="tools">Copy</button></div>
-            <p class="note">On another distribution, install the equivalent packages.</p>
-          </li>
-          <li data-step data-stop="install">
-            <h2>Clone it and run the installer</h2>
-            <div class="copy"><pre class="term"><code id="clone">mkdir -p ~/dev
+            <h2>Install the command</h2>
+            <div class="copy"><pre class="term"><code id="clone">sudo apt install python3 g++ git time util-linux
 git clone https://github.com/dhruvkshah75/cfast.git ~/dev/cfast
-cd ~/dev/cfast
-./install.sh</code></pre><button type="button" data-copy="clone">Copy</button></div>
-            <p>The installer sets up a private Python environment inside the folder and links <code>~/.local/bin/cfast</code> to it. Your system Python and shell settings stay as they are. Keep the folder in place, and run the installer again if you move it.</p>
+cd ~/dev/cfast &amp;&amp; ./install.sh</code></pre><button type="button" data-copy="clone">Copy</button></div>
+            <p>The installer links <code>~/.local/bin/cfast</code> to this folder, so keep it where it is. It downloads nothing and leaves your system packages and shell settings alone.</p>
+            <p class="note">The first line is for Ubuntu and Debian. On another distribution, install the equivalent packages.</p>
           </li>
           <li data-step data-stop="install">
-            <h2>Connect your browser</h2>
-            <p>Add <a href="https://github.com/jmerle/competitive-companion#installation">Competitive Companion</a> to Chrome or Firefox and put <code>27121</code> under <strong>Custom ports</strong> in its settings. Then start the listener in a spare terminal:</p>
-            <div class="copy"><pre class="term"><code id="listen">cfast listen</code></pre><button type="button" data-copy="listen">Copy</button></div>
-            <p class="note">It only accepts connections from your own machine. To use a different port, run <code>cfast listen --port 27122</code> and change the extension to match.</p>
+            <h2>Add the extension</h2>
+            <ol class="plain">
+              <li>Open <code>chrome://extensions</code> in your browser.</li>
+              <li>Turn on <strong>Developer mode</strong>.</li>
+              <li>Click <strong>Load unpacked</strong> and choose <code>~/dev/cfast/extension</code>.</li>
+              <li>Pin cfast from the puzzle-piece menu, so its button is always there.</li>
+            </ol>
+            <p class="note">It works only on Codeforces pages, and it talks only to cfast on your computer.</p>
           </li>
           <li data-step data-stop="installed">
-            <h2>Run your first problem</h2>
-            <p>Open a Codeforces problem and press the extension’s green plus. Then, in your solutions folder:</p>
-            <div class="copy"><pre class="term"><code id="first">cfast new 1A</code></pre><button type="button" data-copy="first">Copy</button></div>
-            <p>Solve it in your editor, save, and type <code>cfast</code>.</p>
+            <h2>Check it</h2>
+            <div class="copy"><pre class="term"><code id="check">cfast setup</code></pre><button type="button" data-copy="check">Copy</button></div>
+            <p>You should see <strong>The cfast extension is connected.</strong> Then open a Codeforces problem, press the cfast button, and test your first solution:</p>
+            <div class="copy"><pre class="term"><code id="first">cfast new 1A
+cfast 1A</code></pre><button type="button" data-copy="first">Copy</button></div>
           </li>
         </ol>
       </div>
@@ -84,23 +83,23 @@ cd ~/dev/cfast
     <section class="solid fixes" data-tone="light" data-seam="#ffffff" aria-labelledby="fixes-title">
       <h2 id="fixes-title">If something goes wrong</h2>
       <dl class="errors">
-        <div><dt><code>cfast: command not found</code></dt><dd>Your shell doesn’t look in <code>~/.local/bin</code> yet. Add this line to <code>~/.bashrc</code> or <code>~/.zshrc</code> and open a new terminal:
-          <div class="copy"><pre class="term"><code id="path">export PATH="$HOME/.local/bin:$PATH"</code></pre><button type="button" data-copy="path">Copy</button></div></dd></div>
-        <div><dt><code>no tests saved for 1A - click Competitive Companion first</code></dt><dd>Start <code>cfast listen</code>, open the problem in your browser and press the green plus.</dd></div>
-        <div><dt><code>GNU time is required</code></dt><dd>The <code>time</code> built into your shell can’t measure memory. Install the package: <code>sudo apt install time</code>.</dd></div>
-        <div><dt><code>oj environment missing; run the repository's ./install.sh</code></dt><dd>The private Python environment is missing. Run <code>./install.sh</code> in the cfast folder again.</dd></div>
-        <div><dt><code>Refusing to replace a non-symlink</code></dt><dd>Another file is already called <code>~/.local/bin/cfast</code>. Move or rename it, then run the installer again.</dd></div>
+        <div><dt>Anything unclear</dt><dd>Run <code>cfast doctor</code>. It checks every part and says how to fix what’s broken.</dd></div>
+        <div><dt><code>cfast: command not found</code></dt><dd>Your shell doesn’t look in <code>~/.local/bin</code> yet. Add this line to <code>~/.bashrc</code> or <code>~/.zshrc</code> and open a new terminal: <div class="copy"><pre class="term"><code id="path">export PATH="$HOME/.local/bin:$PATH"</code></pre><button type="button" data-copy="path">Copy</button></div></dd></div>
+        <div><dt><code>the cfast extension is not connected</code></dt><dd>Open your browser, run <code>cfast setup</code>, and follow what it prints.</dd></div>
+        <div><dt><code>you are not logged in to Codeforces</code></dt><dd>Log in using the tab that opened, then submit again.</dd></div>
+        <div><dt><code>Codeforces wants a human check</code></dt><dd>Finish the check in the tab that opened. cfast carries on by itself.</dd></div>
+        <div><dt><code>no language matching</code></dt><dd>Copy a name from the list it prints, for example <code>--language "G++23"</code>.</dd></div>
+        <div><dt>A right answer is marked <code>WA</code></dt><dd>The problem may accept several answers. Add a <a href="commands.html#options">checker</a>, or check it by hand and submit with <code>--force</code>.</dd></div>
       </dl>
     </section>
 
-    <section class="solid dark upkeep" data-tone="dark" data-seam="#000000" aria-labelledby="upkeep-title">
-      <h2 id="upkeep-title">Later on</h2>
+    <section class="solid dark upkeep" data-tone="dark" data-seam="#000000" aria-labelledby="other-title">
+      <h2 id="other-title">Firefox, WSL, Snap and Flatpak</h2>
       <dl class="errors">
-        <div><dt>Update</dt><dd><div class="copy"><pre class="term"><code id="update">cd ~/dev/cfast
-git pull
-./install.sh</code></pre><button type="button" data-copy="update">Copy</button></div></dd></div>
-        <div><dt>Move to another machine</dt><dd>Install it there and import your samples again. Your solutions and custom cases aren’t in the repository, so back those up yourself. Custom cases live in <code>~/.cf/tests/</code>.</dd></div>
-        <div><dt>Remove</dt><dd>Delete <code>~/.local/bin/cfast</code> and the <code>~/dev/cfast</code> folder. To remove saved samples and custom cases as well, delete <code>~/.cf</code>.</dd></div>
+        <div><dt>What works</dt><dd>You can test, but not submit. Browsers from Snap or Flatpak can’t talk to programs on your computer, and a browser on Windows can’t reach cfast inside WSL.</dd></div>
+        <div><dt>Get the samples</dt><dd>Install <a href="https://github.com/jmerle/competitive-companion#installation">Competitive Companion</a> and add <code>27121</code> to its <strong>Custom ports</strong>. Keep the listener running in a spare terminal, and press the extension’s green plus on a problem. <div class="copy"><pre class="term"><code id="listen">cfast listen</code></pre><button type="button" data-copy="listen">Copy</button></div></dd></div>
+        <div><dt>Update cfast</dt><dd><div class="copy"><pre class="term"><code id="update">cd ~/dev/cfast &amp;&amp; git pull &amp;&amp; ./install.sh</code></pre><button type="button" data-copy="update">Copy</button></div><p class="after">Then press the reload button on the cfast card in <code>chrome://extensions</code>. Do the same if you move the folder.</p></dd></div>
+        <div><dt>Remove it</dt><dd>Remove the extension in <code>chrome://extensions</code>, then delete <code>~/.local/bin/cfast</code> and <code>~/dev/cfast</code>. Saved tests and your own cases are in <code>~/.cf</code>.</dd></div>
       </dl>
     </section>
   </main>

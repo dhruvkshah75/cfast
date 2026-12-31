@@ -8,6 +8,8 @@
  *   dials      CPU time and memory against the problem's limits
  *   lamps      one light per test
  *   strip      stderr, kept apart from the checked output
+ *   watch      a light that is on while cfast watch is running
+ *   submit     a guarded switch that only opens when every test passes
  *
  * One unit is about the width of a key. The top face is y = 0, x runs right
  * and z runs towards the viewer.
@@ -42,7 +44,10 @@ export const LAYOUT = {
   keys: { x: -4.05, z: 2.05, pitch: 1.36, size: 1.2 },
   enter: { x: 3.46, z: 2.05, w: 2.62 },
   slot: { x: -1.55, z: -3.08, w: 2.9, d: 0.56 },
-  tray: { x: -6.55, z: -1.02 }
+  tray: { x: -6.55, z: -1.02 },
+  watch: { x: 2.22, z: 0.99 },
+  submit: { x: 6.52, z: 0.55 },
+  row: { z: 6.35, step: 3.15 }
 };
 
 function roundRect(target, x, z, w, d, r) {
@@ -106,7 +111,7 @@ export class Machine {
     this.parts = {};
     for (const [name, away] of Object.entries({
       base: [0, -2.6, 0], board: [0, -1.5, 0], glass: [0, 0.1, 0], shell: [0, 2.1, 0], gauges: [0, 3.5, 0],
-      keys: [0, 3.7, 0], cartridge: [0, 4.0, 0], tray: [-2.6, 0, 0]
+      keys: [0, 3.7, 0], cartridge: [0, 4.0, 0], tray: [-2.6, 0, 0], submit: [2.6, 0, 0]
     })) {
       const group = new Group();
       this.group.add(group);
@@ -284,6 +289,7 @@ export class Machine {
       c.font = `400 34px ${TEXT}`;
       say('runs on your machine', 4.82, 3.06, 'right');
       say('cfast', -4.7, 3.06);
+      say('Watch', 2.4, 1.05);
     }), 0, 0.0025, 0, part('shell'));
 
     // Tray and card slot on the left.
@@ -300,39 +306,106 @@ export class Machine {
 
     // Collar for the cartridge.
     add(new RoundedBoxGeometry(L.slot.w + 0.22, 0.12, L.slot.d + 0.2, 3, 0.05), this.dark, L.slot.x, 0.0, L.slot.z, part('shell'));
-    this.cartridge = new Group();
+    const makeCartridge = () => {
+      const group = new Group();
+      const material = plastic(rankColour(1000), { roughness: 0.46 });
+      add(new RoundedBoxGeometry(2.62, 2.5, 0.4, 4, 0.09), material, 0, 0.85, 0, group);
+      for (let i = 0; i < 5; i++) add(new RoundedBoxGeometry(1.5, 0.045, 0.05, 2, 0.02), material, 0, 1.9 - i * 0.09, 0.2, group);
+      const label = new Mesh(new PlaneGeometry(2.24, 1.06), new MeshPhysicalMaterial({ roughness: 0.6, envMap: env, envMapIntensity: 0.7, transparent: true }));
+      label.position.set(0, 0.86, 0.206);
+      label.receiveShadow = true;
+      group.add(label);
+      return { group, material, label, file: null };
+    };
+    this.main = makeCartridge();
+    this.cartridge = this.main.group;
     this.cartridge.position.set(L.slot.x, 0, L.slot.z);
     part('cartridge').add(this.cartridge);
     this.jolt = { lift: 0, tilt: 0 };
     this.reach = 1;
-    this.shellMaterial = plastic(rankColour(1000), { roughness: 0.46 });
-    const box = add(new RoundedBoxGeometry(2.62, 2.5, 0.4, 4, 0.09), this.shellMaterial, 0, 0.85, 0, this.cartridge);
-    box.userData.part = 'cartridge';
-    for (let i = 0; i < 5; i++) add(new RoundedBoxGeometry(1.5, 0.045, 0.05, 2, 0.02), this.shellMaterial, 0, 1.9 - i * 0.09, 0.2, this.cartridge);
-    this.label = new Mesh(new PlaneGeometry(2.24, 1.06), new MeshPhysicalMaterial({ roughness: 0.6, envMap: env, envMapIntensity: 0.7, transparent: true }));
-    this.label.position.set(0, 0.86, 0.206);
-    this.label.receiveShadow = true;
-    this.cartridge.add(this.label);
     this.insert({ file: '1A.cpp', name: 'Theatre Square', rating: 1000 });
+
+    // The rest of a contest, lying on the table in front.
+    this.row = [-1, 0, 1].map(i => {
+      const spare = makeCartridge();
+      spare.group.rotation.x = -Math.PI / 2;
+      spare.spot = i * L.row.step;
+      spare.group.visible = false;
+      spare.lift = 0;
+      this.group.add(spare.group);
+      return spare;
+    });
+
+    // Watch light.
+    this.watchLight = new MeshPhysicalMaterial({ color: '#b9bdb8', roughness: 0.2, clearcoat: 1, envMap: env });
+    add(new SphereGeometry(0.075, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), this.watchLight, L.watch.x, 0.002, L.watch.z, part('shell'));
+
+    // Submit module: it docks on the right when it is needed.
+    this.dock = new Group();
+    part('submit').add(this.dock);
+    this.docked = 0;
+    this.guard = 0;
+    this.thrown = 0;
+    add(slab(roundRect(new Shape(), 0, 0, 2.36, 3.3, 0.3), 0.56, 0.06), this.body, 0, 0, 0, this.dock);
+    add(slab(roundRect(new Shape(), 0, 0, 2.28, 3.22, 0.3), 0.3, 0.04), this.dark, 0, -0.55, 0, this.dock);
+    add(new RoundedBoxGeometry(0.34, 0.3, 1.5, 3, 0.05), this.dark, -1.22, -0.32, 0, this.dock).castShadow = false;
+    decal(2.3, 3.2, picture(690, 960, (c, w) => {
+      c.fillStyle = '#17191b'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.font = `78px ${DISPLAY}`; c.fillText('Submit', w / 2, 792);
+      c.font = `400 41px ${TEXT}`; c.fillText('Opens when every', w / 2, 858); c.fillText('test passes', w / 2, 904);
+    }), 0, 0.003, 0, this.dock);
+    add(slab(roundRect(new Shape(), 0, 0, 1.24, 1.72, 0.14), 0.09, 0.025), this.dark, 0, 0.085, -0.5, this.dock);
+    const steel = new MeshPhysicalMaterial({ color: '#d5d9dc', metalness: 1, roughness: 0.24, envMap: env, envMapIntensity: 1.2 });
+    add(new CylinderGeometry(0.2, 0.23, 0.14, 28), steel, 0, 0.14, -0.42, this.dock);
+    this.lever = new Group();
+    this.lever.position.set(0, 0.16, -0.42);
+    this.dock.add(this.lever);
+    add(new CylinderGeometry(0.115, 0.07, 0.62, 20), steel, 0, 0.3, 0, this.lever);
+    add(new SphereGeometry(0.115, 20, 12), steel, 0, 0.61, 0, this.lever);
+    const red = new MeshPhysicalMaterial({ color: STATE.fail, roughness: 0.22, clearcoat: 1, transparent: true, opacity: 0.86, envMap: env, envMapIntensity: 0.9 });
+    this.hinge = new Group();
+    this.hinge.position.set(0, 0.12, -1.28);
+    this.dock.add(this.hinge);
+    const wall = (w, h, d, x, y, z) => add(new RoundedBoxGeometry(w, h, d, 3, 0.03), red, x, y, z, this.hinge);
+    wall(0.98, 0.09, 1.5, 0, 0.9, 0.78);
+    wall(0.09, 0.86, 1.5, -0.45, 0.47, 0.78);
+    wall(0.09, 0.86, 1.5, 0.45, 0.47, 0.78);
+    wall(0.98, 0.5, 0.09, 0, 0.66, 1.5);
     this.light('pending');
     this.settle();
   }
 
   /** Put a different solution in the slot. */
-  insert({ file, name, rating }) {
-    this.shellMaterial.color.set(rankColour(rating));
-    this.label.material.map?.dispose();
-    this.label.material.map = picture(896, 424, (c, w, h) => {
+  insert(info) { this.dress(this.main, info); }
+  dress(cartridge, { file, name, rating }) {
+    cartridge.file = file;
+    cartridge.material.color.set(rankColour(rating));
+    const { material } = cartridge.label;
+    material.map?.dispose();
+    material.map = picture(896, 424, (c, w, h) => {
       c.fillStyle = '#fbfcf9';
       c.beginPath(); c.roundRect(0, 0, w, h, 34); c.fill();
       c.fillStyle = '#17191b'; c.textBaseline = 'alphabetic';
       let size = 176;
       do { c.font = `${size}px ${DISPLAY}`; size -= 4; } while (c.measureText(file).width > w - 96);
       c.fillText(file, 46, 226);
-      c.font = `400 62px ${TEXT}`;
+      size = 62;
+      do { c.font = `400 ${size}px ${TEXT}`; size -= 2; } while (c.measureText(name).width > w - 96);
       c.fillText(name, 50, 346);
     });
-    this.label.material.needsUpdate = true;
+    material.needsUpdate = true;
+  }
+
+  /** Lay out a contest's files. The one in the slot leaves a gap. */
+  lineUp(list) {
+    this.row.forEach((spare, i) => { if (list[i]) this.dress(spare, list[i]); spare.used = !!list[i]; });
+  }
+
+  /** Turn the watch light on or off. */
+  watch(on) {
+    this.watchLight.color.set(on ? STATE.pass : '#b9bdb8');
+    this.watchLight.emissive.set(on ? STATE.pass : '#000000');
+    this.watchLight.emissiveIntensity = on ? 0.6 : 0;
   }
 
   /** Lay sample cards in the tray. Each card shows its input and expected output. */
@@ -355,7 +428,7 @@ export class Machine {
       face.receiveShadow = true;
       group.add(face);
       this.tray.add(group);
-      return { group, sample, slide: 0, lift: 0, index: i };
+      return { group, mesh, face, sample, slide: 0, lift: 0, index: i };
     });
     this.placeCards();
   }
@@ -373,6 +446,13 @@ export class Machine {
       block('Input', input, 222);
       block('Expected', output, 408);
     });
+  }
+  /** A failing random test is kept as one of your own cases. */
+  keep(card, name) {
+    card.sample = { ...card.sample, name };
+    card.mesh.material.color.set(STATE.pending);
+    card.face.material.map.dispose();
+    card.face.material.map = this.cardFace(card.sample);
   }
   placeCards() {
     const n = this.cards.length;
@@ -411,6 +491,14 @@ export class Machine {
     // The card tray slides in and out of the case.
     this.tray.position.x = LAYOUT.tray.x + (1 - this.reach) * 2.62;
     this.tray.visible = this.reach > 0.01;
+    this.dock.visible = this.docked > 0.004;
+    this.dock.position.set(LAYOUT.submit.x + (1 - this.docked) * 8, 0, LAYOUT.submit.z);
+    this.hinge.rotation.x = -1.95 * this.guard;
+    this.lever.rotation.x = -0.52 + 1.04 * this.thrown;
+    for (const spare of this.row) {
+      spare.group.visible = !!spare.used && this.laid > 0.004 && spare.file !== this.main.file;
+      spare.group.position.set(spare.spot, -0.88 + spare.lift, LAYOUT.row.z + (1 - (this.laid || 0)) * 7);
+    }
     this.cartridge.position.y = this.jolt.lift;
     this.cartridge.rotation.z = this.jolt.tilt;
     for (const key of Object.values(this.keys)) key.group.position.y = key.rest - key.press * 0.2;

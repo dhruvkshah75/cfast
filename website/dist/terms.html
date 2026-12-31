@@ -26,7 +26,7 @@
   <div id="cells" aria-hidden="true" hidden></div>
 
   <header class="bar">
-    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M28 11v11H12m6-6-6 6 6 6"/></svg>cfast</a>
+    <a class="mark" href="index.html" aria-label="cfast home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path class="m1" d="m9.5 13 6.5 7-6.5 7"/><path class="m2" d="m19.5 21 5 5.5 7.5-12"/></svg>cfast</a>
     <nav class="links" id="links" aria-label="Main">
       <a href="index.html#samples">How it works</a>
       <a href="commands.html">Commands</a>
@@ -45,11 +45,13 @@
           <p class="lead">What to expect from cfast, and what it isn’t.</p>
         </header>
         <h2>Local results</h2>
-        <p>Passing your saved tests doesn’t guarantee acceptance on an online judge. Test coverage, hardware, compiler settings, special checkers and resource accounting can all differ. The runs shown on this site were recorded on one Linux machine, so your timings will differ too.</p>
+        <p>Passing your tests doesn’t guarantee acceptance on Codeforces. Hidden tests, hardware, compiler settings, special checkers and the way memory is counted can all differ. The runs shown on this site were recorded on one Linux machine. Those that use the browser, including the submission, were recorded on a local practice page rather than the live site.</p>
+        <h2>Submitting and contests</h2>
+        <p><code>cfast submit</code> acts for you in your own browser, from your own account, and only when you run it. If it can’t confirm that a submission went through, check your submissions on Codeforces before trying again. For rated contests, check the current Codeforces rules before you use any tool.</p>
         <h2>Your code and files</h2>
-        <p>Read commands before you run them. cfast compiles and runs your own C++ programs, and it isn’t a sandbox for untrusted code. Back up your solutions and custom cases. <code>cfast clean --all --yes</code> deletes custom cases as well as downloaded samples.</p>
+        <p>Read commands before you run them. cfast compiles and runs your own C++ programs, and it isn’t a sandbox for untrusted code. Back up your solutions and your own cases. <code>cfast clean --all --yes</code> deletes those cases as well as saved samples.</p>
         <h2>Affiliation</h2>
-        <p>cfast is an independent project. It isn’t affiliated with Codeforces, Competitive Companion or online-judge-tools. Those names describe the services and tools it works with.</p>
+        <p>cfast is an independent project. It isn’t affiliated with Codeforces or Competitive Companion. Those names describe the services and tools it works with.</p>
         <h2>Source and contributions</h2>
         <p>See <a href="https://github.com/dhruvkshah75/cfast">the repository</a> for current instructions and any applicable license. These notes don’t grant a software license or change the terms of other services.</p>
       </div>

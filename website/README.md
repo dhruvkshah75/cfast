@@ -24,13 +24,17 @@ cfast does. Every part stands for a feature.
 
 | Part | Feature |
 | --- | --- |
-| Six keys, `c` `f` `a` `s` `t` and Enter | Bare `cfast` tests the latest file |
+| Six keys, `c` `f` `a` `s` `t` and Enter | Bare `cfast` tests the file you saved last |
 | Cartridge | Your `.cpp`, coloured by Codeforces rating |
-| Cards and tray | Saved samples and custom cases |
+| Cartridges on the table | `cfast contest`: a file for every problem |
+| Cards and tray | Samples from the browser, and your own cases |
+| Cards rushing through | `cfast stress`: the one that fails is kept |
 | Screen | What the terminal prints |
 | Dials | CPU time and memory against the problem's limits |
 | Lamps | One per test |
 | Strip | `stderr`, kept apart from the checked output |
+| Watch light | On while `cfast watch` is running |
+| Guarded switch | `cfast submit`: the guard opens only when every test passes |
 
 Colour means the state of a run and nothing else: amber is waiting, mint is
 passed, blush is failed.
@@ -49,13 +53,15 @@ dist/
   js/guide.js       the other pages
   js/router.js      page changes without a reload
   js/cells.js       p5.js: result flood, page curtain, section edges
-  js/programs.js    the example solutions, problems and ratings
+  js/programs.js    the example solutions, problems, samples and ratings
   js/runs.js        recorded output, colour codes included
   js/ansi.js        reads that output
   js/stage/         Three.js: machine (model), player (movement), stage
                     (camera and scroll), screen, light
   vendor/           trimmed Three.js and p5.js, with their licenses
-  assets/           fonts with licenses, console picture, favicon, social image
+  assets/           fonts with licenses, console picture, favicon, social image.
+                    Geist Mono is not used by the site; tools/record_demo.py
+                    uses it for the README clip
 vendor/             entry files and script that rebuild dist/vendor
 CONTENT.md          product facts, page outline and design notes
 ```
@@ -84,16 +90,21 @@ controller with that name from `guide.js` if the console should do something.
 
 ## Recording output
 
-The examples use problem 1A with the programs in `programs.js`. To refresh them,
-install cfast, import 1A, and save the output with its colours from
-`/home/you/cf`:
+The examples use contest 1 with the programs shown on the site. `runs.js` holds
+what cfast printed for each, including the random tests that `stress` dealt.
+Paste new output with its colours, writing the escape character as `\x1b`:
 
 ```bash
 cfast --color always > ok.ansi
 ```
 
-Paste the result into `runs.js`, writing the escape character as `\x1b`. Line
-numbers shown on the landing page must match the recorded debug output.
+- The site describes the version of cfast that has `submit`, `watch`, `stress`,
+  `contest` and its own browser extension.
+- Commands that need the browser were recorded with the real extension on a local
+  practice page, the way `tests/e2e` does it. The site says so next to the
+  submission. Never record a submission against the live Codeforces site.
+- Line numbers in the code sample must match the recorded debug output, and the
+  random inputs must come from the same generator and seeds.
 
 ## Updating Three.js or p5.js
 
