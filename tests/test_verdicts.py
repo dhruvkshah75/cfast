@@ -2,9 +2,10 @@
 
 import os
 import signal
+import subprocess
+import sys
 import time
 import unittest
-from pathlib import Path
 
 from tests.support import CfastCase, save
 
@@ -43,7 +44,8 @@ class Verdicts(CfastCase):
         self.judge("while(1)pause();", 1, "test 1: TLE (CPU unavailable")
 
     def test_allocation_failure(self):
-        self.judge("vector<char> v(1LL<<30,1);cout<<v[a];", 1, ["RE", "Allocation failed"])
+        refused = ["RE", "Allocation failed"] if sys.platform == "linux" else "MLE"  # macOS lets it allocate.
+        self.judge("vector<char> v(1LL<<30,1);cout<<v[a];", 1, refused)
 
     def test_too_much_output(self):
         self.judge('while(1)cout<<"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n";', 1, "OLE")
@@ -73,9 +75,9 @@ class Verdicts(CfastCase):
         process.send_signal(signal.SIGINT)
         output, _ = process.communicate(timeout=10)
         self.assertIn("interrupted", output)
-        status = Path(f"/proc/{pidfile.read_text()}/stat")
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pidfile.read_text()], capture_output=True, text=True).stdout
         # Dead, or a zombie (Z) that the system has not cleaned up yet.
-        self.assertTrue(not status.exists() or status.read_text().rsplit(")", 1)[1].split()[0] == "Z")
+        self.assertIn(state.strip()[:1], ("", "Z"))
 
 
 class Checkers(CfastCase):

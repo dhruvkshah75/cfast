@@ -1,5 +1,6 @@
 """cfast <ID>: compile a solution and run it on every test."""
 
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -52,7 +53,8 @@ def test_solution(source, pid, options):
         say(f"problem {pid}: {short_path(source)}")
         metadata, cases = store.load(pid, scratch, samples.find(pid))
         limits = Limits.choose(metadata, options.timeout, options.memory)
-        say(f"limits: {limits.seconds:g}s CPU, {limits.memory:g} MiB address space; wall guard {limits.wall:g}s")
+        kind = "memory" if sys.platform == "darwin" else "address space"
+        say(f"limits: {limits.seconds:g}s CPU, {limits.memory:g} MiB {kind}; wall guard {limits.wall:g}s")
         try:
             command = build(source, scratch)
         except CompileError:

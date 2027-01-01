@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>cfast: test and submit Codeforces solutions from your terminal</title>
-  <meta name="description" content="cfast tests your C++ on a Codeforces problem’s samples, shows what went wrong, and submits it once everything passes. For Linux, in your terminal.">
+  <meta name="description" content="cfast tests your C++ on a Codeforces problem’s samples, shows what went wrong, and submits it once everything passes. For Linux and macOS, in your terminal.">
   <meta name="theme-color" content="#ffc933">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Test your code in six keystrokes">
@@ -139,17 +139,16 @@
       <ol class="steps">
         <li>
           <h3>Install the command</h3>
-          <div class="copy"><pre class="term"><code id="clone"><span class="cmd">sudo apt install python3 g++ git time util-linux
-</span><span class="cmd">git clone https://github.com/dhruvkshah75/cfast.git ~/dev/cfast
-</span><span class="cmd">cd ~/dev/cfast &amp;&amp; ./install.sh</span></code></pre><button type="button" data-copy="clone">Copy</button></div>
-          <p class="note">For Ubuntu and Debian. On another Linux distribution, install the equivalent packages.</p>
+          <div class="copy"><pre class="term"><code id="apt"><span class="cmd">sudo apt install g++ time util-linux pipx
+</span><span class="cmd">pipx install cfast &amp;&amp; pipx ensurepath</span></code></pre><button type="button" data-copy="apt">Copy</button></div>
+          <p class="note">For Ubuntu and Debian. <a href="install.html">On macOS</a>, use Homebrew.</p>
         </li>
         <li>
           <h3>Add the extension</h3>
-          <p>Open <code>chrome://extensions</code> in Chrome, Chromium, Brave, Edge or Vivaldi. Turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and choose <code>~/dev/cfast/extension</code>.</p>
+          <p>Get <a href="https://chromewebstore.google.com/detail/cfast/jbbnnbcblmpcjjhmndiiaokacmpopped">cfast from the Chrome Web Store</a>. It works in Chrome, Chromium, Brave, Edge and Vivaldi.</p>
         </li>
         <li>
-          <h3>Check it</h3>
+          <h3>Connect them</h3>
           <div class="copy"><pre class="term"><code id="check"><span class="cmd">cfast setup</span></code></pre><button type="button" data-copy="check">Copy</button></div>
           <p class="note">It should say that the extension is connected. If not, <code>cfast doctor</code> tells you what to fix.</p>
         </li>
@@ -170,7 +169,7 @@
         </details>
         <details>
           <summary>Which browsers work?</summary>
-          <p>Chrome, Chromium, Brave, Edge and Vivaldi on Linux. With Firefox, WSL, or a browser from Snap or Flatpak, you can still test but not submit, using Competitive Companion for the samples.</p>
+          <p>Chrome, Chromium, Brave, Edge and Vivaldi, on Linux and macOS. With Firefox, WSL, or a browser from Snap or Flatpak, you can still test but not submit, using Competitive Companion for the samples.</p>
         </details>
         <details>
           <summary>Can I use it during a contest?</summary>

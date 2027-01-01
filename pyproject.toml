@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cfast"
+dynamic = ["version"]
+description = "Test and submit Codeforces solutions without leaving your terminal."
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Dhruv Shah" }]
+requires-python = ">=3.10"
+keywords = ["codeforces", "competitive-programming", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://cfast.vercel.app"
+Source = "https://github.com/dhruvkshah75/cfast"
+Issues = "https://github.com/dhruvkshah75/cfast/issues"
+
+[project.scripts]
+cfast = "cfast.cli:entry"
+
+[tool.hatch.version]
+path = "cfast/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cfast"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["cfast"]

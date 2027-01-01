@@ -20,20 +20,22 @@ EXTENSION = ROOT / "extension"
 
 
 class Browser:
-    def __init__(self, display=None, args=(), trust=False, **options):
+    def __init__(self, display=None, args=(), trust=False, setup=True, **options):
         self.home = Path(tempfile.mkdtemp(prefix="cfast-e2e-"))
         self.solutions = self.home / "solutions"
         self.solutions.mkdir()
-        profile = self.home / ".config/chromium"
+        profile = self.home / ("Library/Application Support/Chromium" if sys.platform == "darwin" else ".config/chromium")
         profile.mkdir(parents=True)
-        self.env = {**os.environ, "HOME": str(self.home), "CFAST_HOME": str(self.home / ".cf")}
+        self.env = {**os.environ, "HOME": str(self.home), "CFAST_HOME": str(self.home / ".cf"),
+                    "PYTHONPATH": str(ROOT)}
         self.env.pop("XDG_CONFIG_HOME", None)
         if display:
             self.env["DISPLAY"] = display
         self.site = Site(self.home)
         if trust:
             self.trust_certificate()
-        self.cfast("setup")
+        if setup:
+            self.cfast("setup")
         self.playwright = sync_playwright().start()
         self.context = self.playwright.chromium.launch_persistent_context(
             profile, channel="chromium", env=self.env, args=[
@@ -53,7 +55,7 @@ class Browser:
 
     def start(self, *args):
         """Start cfast without waiting for it."""
-        return subprocess.Popen([sys.executable, str(ROOT / "bin/cfast"), *args], cwd=self.solutions, env=self.env,
+        return subprocess.Popen([sys.executable, "-m", "cfast", *args], cwd=self.solutions, env=self.env,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def cfast(self, *args):

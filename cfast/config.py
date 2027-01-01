@@ -3,9 +3,7 @@
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-TEMPLATES = ROOT / "templates"
-EXTENSION = ROOT / "extension"
+TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 # Everything cfast stores for the user. CFAST_HOME is mainly for the tests.
 HOME = Path(os.environ.get("CFAST_HOME", str(Path.home() / ".cf"))).expanduser()
@@ -13,7 +11,7 @@ TESTS = HOME / "tests"    # saved samples and custom cases
 CACHE = HOME / "cache"    # precompiled headers
 SOCKETS = HOME / "run"    # links to running browsers
 
-COMPILE = ["g++", "-std=c++20", "-O2", "-Wall", "-DLOCAL"]
+FLAGS = ["-std=c++20", "-O2", "-Wall", "-DLOCAL"]  # for g++
 LANGUAGE = "G++20"        # compiler to pick on the Codeforces submit page
 SECONDS = 5.0             # limits for problems that do not state their own
 MEMORY = 256.0            # MiB

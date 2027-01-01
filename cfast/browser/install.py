@@ -10,13 +10,22 @@ from cfast import config
 
 NAME = "com.cfast.bridge"
 EXTENSION_ID = "jbbnnbcblmpcjjhmndiiaokacmpopped"  # Fixed by "key" in extension/manifest.json.
-BROWSERS = {
+STORE_PAGE = f"https://chromewebstore.google.com/detail/cfast/{EXTENSION_ID}"
+LINUX = {
     "Chrome": "google-chrome",
     "Chrome Beta": "google-chrome-beta",
     "Chromium": "chromium",
     "Brave": "BraveSoftware/Brave-Browser",
     "Edge": "microsoft-edge",
     "Vivaldi": "vivaldi",
+}
+MACOS = {
+    "Chrome": "Google/Chrome",
+    "Chrome Beta": "Google/Chrome Beta",
+    "Chromium": "Chromium",
+    "Brave": "BraveSoftware/Brave-Browser",
+    "Edge": "Microsoft Edge",
+    "Vivaldi": "Vivaldi",
 }
 
 
@@ -25,9 +34,8 @@ def _launcher():
 
 
 def _launcher_text():
-    program = config.ROOT / "bin/cfast-bridge"
     return (f"#!/bin/sh\nCFAST_HOME={shlex.quote(str(config.HOME))} "
-            f"exec {shlex.quote(sys.executable)} {shlex.quote(str(program))}\n")
+            f"exec {shlex.quote(sys.executable)} -m cfast.browser.host\n")
 
 
 def _manifest_text():
@@ -39,9 +47,12 @@ def _manifest_text():
 
 def browsers():
     """Installed browsers, as {name: manifest path}."""
-    base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if sys.platform == "darwin":
+        base, folders = Path.home() / "Library/Application Support", MACOS
+    else:
+        base, folders = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"), LINUX
     return {name: base / folder / "NativeMessagingHosts" / f"{NAME}.json"
-            for name, folder in BROWSERS.items() if (base / folder).is_dir()}
+            for name, folder in folders.items() if (base / folder).is_dir()}
 
 
 def register():

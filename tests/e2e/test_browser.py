@@ -168,5 +168,14 @@ class Recovery(BrowserCase):
         self.check(1, "9001A", has="extension is not connected")
 
 
+class WithoutTheCommand(unittest.TestCase):
+    def test_button_opens_the_install_page(self):
+        browser = Browser(headless=True, setup=False)
+        self.addCleanup(browser.close)
+        self.addCleanup(browser.quit)
+        browser.press_button(browser.open("/contest/9001/problem/A"))
+        browser.find_tab("/install.html")
+
+
 if __name__ == "__main__":
     unittest.main()

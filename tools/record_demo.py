@@ -130,7 +130,9 @@ class Studio:
             time.sleep(0.3)
         self.browser.forget_samples()
         (self.home / "bin").mkdir()
-        (self.home / "bin/cfast").symlink_to(ROOT / "bin/cfast")
+        command = self.home / "bin/cfast"
+        command.write_text(f'#!/bin/sh\nexec {sys.executable} -m cfast "$@"\n')
+        command.chmod(0o755)
         (self.home / ".fonts").mkdir()
         shutil.copy(ROOT / "website/dist/assets/geist-mono-400.ttf", self.home / ".fonts")
         (self.home / ".bashrc").write_text(
