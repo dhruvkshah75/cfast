@@ -24,6 +24,6 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y g++ time util-linux
       - if: runner.os == 'macOS'
-        run: brew list gcc || brew install gcc
+        run: brew install gcc
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 -m unittest -v

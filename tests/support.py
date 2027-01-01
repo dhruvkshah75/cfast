@@ -1,5 +1,6 @@
 """Shared pieces for the tests. Import this before anything from cfast."""
 
+import contextlib
 import importlib
 import json
 import os
@@ -81,7 +82,8 @@ class FakeBrowser:
                     client.sendall(json.dumps(reply).encode() + b"\n")
 
     def __exit__(self, *_):
-        self.server.shutdown(socket.SHUT_RDWR)
+        with contextlib.suppress(OSError):  # macOS refuses this for a socket that only listens.
+            self.server.shutdown(socket.SHUT_RDWR)
         self.server.close()
         self.path.unlink(missing_ok=True)
 
