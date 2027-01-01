@@ -7,7 +7,10 @@ import sys
 import time
 import unittest
 
-from tests.support import CfastCase, save
+from tests.support import READ_TWO, CfastCase, save
+
+from cfast import runner
+from cfast.compiler import find_compiler
 
 
 class Verdicts(CfastCase):
@@ -41,7 +44,7 @@ class Verdicts(CfastCase):
         self.judge("volatile long long x=0;while(1)x=x+1;", 1, "TLE")
 
     def test_stuck_program_is_stopped(self):
-        self.judge("while(1)pause();", 1, "test 1: TLE (CPU unavailable")
+        self.judge("while(1)this_thread::sleep_for(1s);", 1, "test 1: TLE (CPU unavailable")
 
     def test_allocation_failure(self):
         refused = ["RE", "Allocation failed"] if sys.platform == "linux" else "MLE"  # macOS lets it allocate.
@@ -52,7 +55,15 @@ class Verdicts(CfastCase):
 
     def test_memory_excludes_python(self):
         output = self.judge("cout<<a+b;", 0, "OK")
-        self.assertLess(float(output.split(" MiB peak RSS")[0].split()[-1]), 8)
+        measured = float(output.split(" MiB peak RSS")[0].split()[-1])
+        program = self.folder / "program"
+        subprocess.run([find_compiler(), "-O2", self.folder / "1A.cpp", "-o", program], check=True)
+        options, read = (["-l"], runner._read_macos) if sys.platform == "darwin" else \
+            (["-f", "%U %S %M"], runner._read_gnu)
+        # The same program, started by a shell instead of by Python.
+        shell = subprocess.run(["sh", "-c", '"$@"; true', "sh", runner.find_time(), *options, program],
+                               input="1 2", capture_output=True, text=True)
+        self.assertAlmostEqual(measured, read(shell.stderr)[1], delta=1)
 
     def test_debug_output_and_short_file_name(self):
         self.judge('cerr<<__FILE__<<":"<<__LINE__;cout<<3;', 0, "--debug (stderr)--\n1A.cpp:3\n")
@@ -65,7 +76,7 @@ class Verdicts(CfastCase):
         self.judge("nonsense", 1, "FAILED: compile error")
 
     def test_ctrl_c_leaves_nothing_running(self):
-        self.write('ofstream(getenv("PIDFILE"))<<getpid();while(1)pause();')
+        self.write('ofstream(getenv("PIDFILE"))<<getpid();while(1)pause();', head="#include <unistd.h>\n" + READ_TWO)
         save()
         pidfile = self.folder / "pid"
         process = self.start("1A", env={**os.environ, "PIDFILE": str(pidfile)}, start_new_session=True)
