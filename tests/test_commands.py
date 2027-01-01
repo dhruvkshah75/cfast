@@ -326,31 +326,28 @@ class Connection(CfastCase):
         path = f"{self.folder / 'bin'}:{os.environ['PATH']}"
         with mock.patch.dict(os.environ, HOME=str(self.folder), XDG_CONFIG_HOME=str(config_home), PATH=path):
             self.check(1, "doctor", has="Chrome cannot start cfast yet; run: cfast setup")
-            self.check(0, "setup", has=["Registered with: Chrome", install.STORE_PAGE])
+            self.check(0, "setup", has=["Registered with: Chrome", "Load unpacked", str(config.EXTENSION)])
             self.check(1, "doctor", has=["ok    browser: Chrome", "1 thing to fix"])
-            with FakeBrowser(lambda request: [{"ok": True, "data": __version__}]):
+            with FakeBrowser(lambda request: [{"ok": True, "data": install.extension_version()}]):
                 self.check(0, "setup", has="is connected")
                 self.check(0, "doctor", has="Everything works.")
             with FakeBrowser(lambda request: [{"ok": True, "data": "0.9"}]):
-                self.check(1, "doctor", has="the extension is too old")
-            with FakeBrowser(lambda request: [{"ok": True, "data": "99.0"}]):
-                self.check(1, "doctor", has="uv tool upgrade cfast")
+                self.check(1, "doctor", has="reload button")
+                self.check(0, "setup", has="older version")
 
     def test_setup_waits_for_the_extension(self):
         class Terminal(io.StringIO):
             def isatty(self):
                 return True
-        answers = [NotConnected(), NotConnected(), __version__]
+        answers = [NotConnected(), NotConnected(), install.extension_version()]
         with mock.patch.object(install, "register", return_value=["Chrome"]), \
                 mock.patch.object(connect.client, "call", side_effect=answers), \
                 mock.patch.object(connect.time, "sleep"), contextlib.redirect_stdout(Terminal()) as output:
             self.assertEqual(connect.setup(None), 0)
         self.assertIn("is connected.", output.getvalue())
 
-    def test_extension_fits_this_cfast(self):
-        manifest = json.loads((ROOT / "extension/manifest.json").read_text())
-        self.assertIsNone(connect.mismatch(manifest["version"]))
-        self.assertIsNone(connect.mismatch(__version__.split(".")[0] + ".999"))
+    def test_extension_id(self):
+        manifest = json.loads((config.EXTENSION / "manifest.json").read_text())
         digest = hashlib.sha256(base64.b64decode(manifest["key"])).hexdigest()[:32]
         self.assertEqual("".join(chr(ord("a") + int(digit, 16)) for digit in digest), install.EXTENSION_ID)
 

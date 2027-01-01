@@ -51,9 +51,13 @@ Open a new terminal afterwards. Prefer [uv](https://docs.astral.sh/uv/)? Use `uv
 cfast setup
 ```
 
-It waits while you add the [cfast extension](https://chromewebstore.google.com/detail/cfast/jbbnnbcblmpcjjhmndiiaokacmpopped)
-from the Chrome Web Store. Then pin cfast from the puzzle-piece menu, so the
-button is always visible.
+The extension came with cfast. This prints the path of its folder, then waits
+while you add it:
+
+1. Open `chrome://extensions` in your browser.
+2. Turn on **Developer mode**, and leave it on.
+3. Click **Load unpacked**, press `Ctrl+L` (`Cmd+Shift+G` on macOS), and paste the path.
+4. Pin cfast from the puzzle-piece menu, so the button is always visible.
 
 You should see `The cfast extension is connected.` If not, `cfast doctor` checks
 every part and tells you what to fix.

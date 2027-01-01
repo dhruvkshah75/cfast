@@ -3,7 +3,9 @@
 import os
 from pathlib import Path
 
-TEMPLATES = Path(__file__).resolve().parent / "templates"
+PACKAGE = Path(__file__).resolve().parent
+TEMPLATES = PACKAGE / "templates"
+EXTENSION = PACKAGE / "extension"
 
 # Everything cfast stores for the user. CFAST_HOME is mainly for the tests.
 HOME = Path(os.environ.get("CFAST_HOME", str(Path.home() / ".cf"))).expanduser()

@@ -5,7 +5,7 @@ import signal
 import time
 import unittest
 
-from cfast import __version__
+from cfast.browser.install import extension_version
 
 try:
     from tests.e2e.browser import Browser
@@ -31,7 +31,7 @@ class BrowserCase(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(cls.browser.quit)
         for _ in range(40):
-            if cls.browser.cfast("doctor")[1].count(f"connected, version {__version__}"):
+            if cls.browser.cfast("doctor")[1].count(f"connected, version {extension_version()}"):
                 break
             time.sleep(0.1)
 
@@ -166,15 +166,6 @@ class Recovery(BrowserCase):
         self.verify(0, status, output, "ready: A. Pair Sums")
         self.browser.context.close()
         self.check(1, "9001A", has="extension is not connected")
-
-
-class WithoutTheCommand(unittest.TestCase):
-    def test_button_opens_the_install_page(self):
-        browser = Browser(headless=True, setup=False)
-        self.addCleanup(browser.close)
-        self.addCleanup(browser.quit)
-        browser.press_button(browser.open("/contest/9001/problem/A"))
-        browser.find_tab("/install.html")
 
 
 if __name__ == "__main__":

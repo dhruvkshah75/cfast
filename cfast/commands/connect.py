@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from cfast import __version__
+from cfast import config
 from cfast.browser import client, install
 from cfast.compiler import find_compiler
 from cfast.errors import CfastError, NotConnected
@@ -14,7 +14,12 @@ from cfast.terminal import bad, good, say
 
 ADD_EXTENSION = f"""
 Now add the extension (once):
-  {install.STORE_PAGE}"""
+  1. Open chrome://extensions in your browser
+  2. Turn on Developer mode, and leave it on
+  3. Click 'Load unpacked', press {"Cmd+Shift+G" if sys.platform == "darwin" else "Ctrl+L"}, and paste this path:
+
+{config.EXTENSION}"""
+RELOAD = "press the reload button on the cfast card in chrome://extensions"
 WAIT = 120  # seconds for the user to add it; the extension itself retries every 30
 
 
@@ -32,8 +37,8 @@ def setup(args):
         say("\nWaiting for it to connect. Press Ctrl+C to stop; you can run cfast setup again later.")
         version = wait_for_extension()
     say(good("The cfast extension is connected."))
-    if advice := mismatch(version):
-        say(advice)
+    if version != install.extension_version():
+        say(f"It is an older version: {RELOAD}.")
     return 0
 
 
@@ -46,20 +51,6 @@ def wait_for_extension():
             if time.monotonic() > deadline:
                 raise
             time.sleep(1)
-
-
-def mismatch(version):
-    """What to update, if this extension and this cfast do not fit together.
-
-    The store reviews every update, so the two often differ for a while. They
-    fit as long as the first number is the same.
-    """
-    theirs, ours = (int(number.split(".")[0]) for number in (version, __version__))
-    if theirs < ours:
-        return "the extension is too old; press Update in chrome://extensions, with Developer mode on"
-    if theirs > ours:
-        return "cfast is older than its extension; run: uv tool upgrade cfast (or: pipx upgrade cfast)"
-    return None
 
 
 def browser_help():
@@ -120,8 +111,8 @@ def check_browser():
 
 def check_extension():
     version = client.call("ping", 5)
-    if advice := mismatch(version):
-        raise CfastError(advice)
+    if version != install.extension_version():
+        raise CfastError(f"not the version that came with cfast; {RELOAD}")
     return f"connected, version {version}"
 
 

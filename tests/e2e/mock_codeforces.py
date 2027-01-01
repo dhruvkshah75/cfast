@@ -1,6 +1,6 @@
 """A small stand-in for Codeforces, served on this machine only.
 
-It has the same element names that extension/page.js reads, and none of the
+It has the same element names that cfast/extension/page.js reads, and none of the
 content. Tests change its behaviour through the attributes of Site.
 """
 

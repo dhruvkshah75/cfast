@@ -188,10 +188,13 @@ There you can test, but not submit, using
 
 ```bash
 pipx upgrade cfast        # or: uv tool upgrade cfast
+cfast doctor
 ```
 
-The browser updates the extension by itself. The two work together as long as
-their versions start with the same number; `cfast doctor` tells you if they don't.
+This updates the extension's folder too. If the extension changed, `cfast doctor`
+asks you to press the reload button on its card in `chrome://extensions`. If the
+card shows an error because the folder moved, for example after a Python upgrade,
+remove it and run `cfast setup` again.
 
 **Installed from a clone before version 1.2?** Delete `~/.local/bin/cfast`, remove
 the old cfast card in `chrome://extensions`, and follow the
@@ -211,7 +214,7 @@ browser requires it.
 | `cfast/` | The Python package |
 | `cfast/commands/` | One file per command: `test`, `watch`, `stress`, `contest`, `submit`, ... |
 | `cfast/browser/` | The bridge between the command and the extension |
-| `extension/` | The browser extension |
+| `cfast/extension/` | The browser extension |
 | `cfast/templates/` | Starting files for solutions, generators and slow solutions |
 | `tests/` | Tests for the command, and `tests/e2e/` for the whole chain in a real browser |
 | `tools/` | Scripts that draw the logo and record the README clip |
@@ -225,7 +228,7 @@ The most useful files to know:
 | `cfast/judge.py` | Compares outputs and decides the verdict |
 | `cfast/samples.py` | Decides where samples come from |
 | `cfast/store.py` | Saved samples and your own test cases |
-| `extension/page.js` | Reads the Codeforces pages. **If Codeforces changes its layout, fix it here** |
+| `cfast/extension/page.js` | Reads the Codeforces pages. **If Codeforces changes its layout, fix it here** |
 
 The bridge opens no network port. Its socket can be used only by your own user
 account, and only the cfast extension can start it.
@@ -236,10 +239,14 @@ account, and only the cfast extension can start it.
 uv tool install --editable .     # the cfast command now runs this folder
 ```
 
-To run your own copy of the extension, turn on Developer mode in
-`chrome://extensions`, click **Load unpacked** and choose `extension/`. It has the
-same ID as the one in the store, so remove that one first. Releases are described
-in [docs/store](store/README.md).
+After changing `cfast/extension/`, raise `version` in its `manifest.json`
+and press the reload button in `chrome://extensions`.
+
+To release, change `__version__` in `cfast/__init__.py`, merge, and push a tag with
+the same number, such as `v1.2.0`. The Release workflow tests it, publishes it to
+PyPI and creates a GitHub release. PyPI needs this once, under **Publishing**: a
+trusted publisher for owner `dhruvkshah75`, repository `cfast`, workflow
+`release.yml` and environment `pypi`.
 
 ### Tests
 

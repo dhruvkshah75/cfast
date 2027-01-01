@@ -10,7 +10,6 @@ from cfast import config
 
 NAME = "com.cfast.bridge"
 EXTENSION_ID = "jbbnnbcblmpcjjhmndiiaokacmpopped"  # Fixed by "key" in extension/manifest.json.
-STORE_PAGE = f"https://chromewebstore.google.com/detail/cfast/{EXTENSION_ID}"
 LINUX = {
     "Chrome": "google-chrome",
     "Chrome Beta": "google-chrome-beta",
@@ -27,6 +26,10 @@ MACOS = {
     "Edge": "Microsoft Edge",
     "Vivaldi": "Vivaldi",
 }
+
+
+def extension_version():
+    return json.loads((config.EXTENSION / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 
 def _launcher():

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "cfast",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "description": "Connects Codeforces in your browser to the cfast command in your terminal.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxC3zULRGH+llJmE+IopJyJdQkkPrwojk9vmwnsOeiWl3JPGN4XR8GBb+bVLkmNZwe4M9e7aiBANSoW03d7xavwPUfUFhFuKQjQA3kictgAY8nv35hPRAE3FBvYMOla5ovk06oCj0N0M7u6IYLfmQi/pBcZ9EDqS8pLLPAd8ob40CyVFDOYG86f6vcrGDUB1JHIR4uU7IvvT3LDXormHPHdgGxtcywi/cVXugEyrClweBVVQJx5X3l7pR2w2NzgAd5yaKOn9K5eThhskniWwTpPHzjuBJrdjoa/KZmxQI10jBbjkbcQh619zjTfVv2tmL4ta7YJHGRuu2W5STZHBZNwIDAQAB",
   "minimum_chrome_version": "116",

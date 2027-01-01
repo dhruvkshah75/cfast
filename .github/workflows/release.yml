@@ -1,5 +1,4 @@
 # Push a tag such as v1.2.0 to publish that version to PyPI.
-# The extension is uploaded to the Chrome Web Store by hand: docs/store/README.md
 name: Release
 on:
   push:
@@ -16,8 +15,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: The tag must match the version in cfast/__init__.py
         run: test "$(python3 -m cfast --version)" = "cfast ${GITHUB_REF_NAME#v}"
-      - run: pipx run build --outdir dist/python
-      - run: python3 tools/pack_extension.py
+      - run: pipx run build
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist
@@ -34,8 +32,6 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@v1.14.3
-        with:
-          packages-dir: dist/python/
   github:
     needs: pypi
     runs-on: ubuntu-latest
@@ -48,4 +44,4 @@ jobs:
         with:
           name: dist
           path: dist/
-      - run: gh release create "$GITHUB_REF_NAME" dist/python/* dist/cfast-extension.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes

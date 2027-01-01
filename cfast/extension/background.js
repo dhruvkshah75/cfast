@@ -3,18 +3,16 @@
 import { clickSubmit, fillSubmitForm, readContest, readProblem, readSubmitPage, readVerdict } from "./page.js";
 
 const HOST = "com.cfast.bridge";
-const INSTALL = "https://cfast.vercel.app/install.html";
 const PAGES = ["https://codeforces.com/*", "https://*.codeforces.com/*"];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let port = null;
-let opened = 0;
 
 // ---- Connection to the terminal --------------------------------------------
 
 function connect() {
   if (port) return;
   const current = chrome.runtime.connectNative(HOST);
-  const started = opened = Date.now();
+  const started = Date.now();
   port = current;
   const jobs = new Map();
   current.onMessage.addListener(async ({ id, op, ...args }) => {
@@ -140,12 +138,6 @@ chrome.action.onClicked.addListener(async (tab) => {
   const page = pid && (await inTab(tab.id, readProblem));
   const ok = page?.state === "ready";
   if (ok) await hold(pid, page.problem);
-  await sleep(opened + 500 - Date.now()); // Without the cfast command, the port closes within moments.
-  if (!port) {
-    await chrome.action.setTitle({ tabId: tab.id, title: "Install the cfast command, then run: cfast setup" });
-    await chrome.tabs.create({ url: INSTALL });
-    return;
-  }
   await chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: ok ? "#15803d" : "#b91c1c" });
   await chrome.action.setBadgeTextColor({ tabId: tab.id, color: "#ffffff" });
   await chrome.action.setBadgeText({ tabId: tab.id, text: ok ? "✓" : "?" });

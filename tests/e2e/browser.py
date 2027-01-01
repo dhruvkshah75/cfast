@@ -13,14 +13,14 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from cfast.config import EXTENSION
 from tests.e2e.mock_codeforces import Site
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-EXTENSION = ROOT / "extension"
 
 
 class Browser:
-    def __init__(self, display=None, args=(), trust=False, setup=True, **options):
+    def __init__(self, display=None, args=(), trust=False, **options):
         self.home = Path(tempfile.mkdtemp(prefix="cfast-e2e-"))
         self.solutions = self.home / "solutions"
         self.solutions.mkdir()
@@ -34,8 +34,7 @@ class Browser:
         self.site = Site(self.home)
         if trust:
             self.trust_certificate()
-        if setup:
-            self.cfast("setup")
+        self.cfast("setup")
         self.playwright = sync_playwright().start()
         self.context = self.playwright.chromium.launch_persistent_context(
             profile, channel="chromium", env=self.env, args=[
