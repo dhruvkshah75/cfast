@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "docs/images"
-ICONS = ROOT / "extension/icons"
+ICONS = ROOT / "cfast/extension/icons"
 FONT = ROOT / "website/dist/assets/geist-700.ttf"
 
 DEFS = """<defs>

@@ -1,5 +1,7 @@
 """Shared pieces for the tests. Import this before anything from cfast."""
 
+import contextlib
+import importlib
 import json
 import os
 import shutil
@@ -16,6 +18,7 @@ SCRATCH = tempfile.TemporaryDirectory(prefix="cfast-test-")
 HOME = Path(SCRATCH.name) / "home"
 HOME.mkdir()
 os.environ["CFAST_HOME"] = str(HOME)
+os.environ["PYTHONPATH"] = str(ROOT)  # So that `python -m cfast` works in any folder.
 os.environ.pop("NO_COLOR", None)
 
 # Precompiled headers take seconds to build, so test runs share them.
@@ -25,6 +28,11 @@ SHARED.mkdir(mode=0o700, exist_ok=True)
 
 from cfast import config, store  # noqa: E402
 from cfast.problems import Problem  # noqa: E402
+
+# Plain discovery imports cfast/commands/test.py before CFAST_HOME is set above,
+# and setUp would then delete the user's real ~/.cf/tests.
+importlib.reload(config)
+assert config.HOME == HOME
 
 READ_TWO = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){int a,b;cin>>a>>b;"
 
@@ -74,7 +82,8 @@ class FakeBrowser:
                     client.sendall(json.dumps(reply).encode() + b"\n")
 
     def __exit__(self, *_):
-        self.server.shutdown(socket.SHUT_RDWR)
+        with contextlib.suppress(OSError):  # macOS refuses this for a socket that only listens.
+            self.server.shutdown(socket.SHUT_RDWR)
         self.server.close()
         self.path.unlink(missing_ok=True)
 
@@ -87,7 +96,7 @@ class CfastCase(unittest.TestCase):
         self.folder = Path(tempfile.mkdtemp(dir=SCRATCH.name))
 
     def start(self, *args, **options):
-        return subprocess.Popen([sys.executable, str(ROOT / "bin/cfast"), *map(str, args)], cwd=self.folder,
+        return subprocess.Popen([sys.executable, "-m", "cfast", *map(str, args)], cwd=self.folder,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **options)
 
     def cfast(self, *args):

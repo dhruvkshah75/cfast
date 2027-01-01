@@ -5,7 +5,7 @@ records what the site may claim and why it looks the way it does.
 
 ## Who it is for
 
-C++ competitive programmers on Linux who solve in their own editor. The one thing
+C++ competitive programmers on Linux and macOS who solve in their own editor. The one thing
 the site wants them to do is install the tool.
 
 ## Facts, in order of importance
@@ -26,18 +26,20 @@ the site wants them to do is install the tool.
 7. Limits come from the problem and can be overridden. The memory limit is a hard
    cap on address space, so a program that asks for too much normally fails to
    allocate and is reported as RE with an explanation. The site shows that real
-   result and doesn't invent an MLE one.
+   result and doesn't invent an MLE one. macOS has no such cap: memory is checked
+   when the program ends and reported as MLE.
 8. Samples stay in the browser until it closes unless saved with `--save`. Cleanup
    only previews until `--yes`.
-9. It needs Linux, Python 3.10+, a C++20 `g++`, GNU time and prlimit, and Chrome,
+9. It needs Linux (with GNU time and prlimit) or macOS (with Homebrew's GCC),
+   Python 3.10+, a C++20 `g++`, and Chrome,
    Chromium, Brave, Edge or Vivaldi. With Firefox, WSL, Snap or Flatpak browsers it
    can test but not submit, using Competitive Companion.
 10. Interactive problems, file input and output, and other languages are not
     supported. Problems with many right answers need a checker. Passing locally
     doesn't guarantee acceptance.
 
-No license, testimonials, user counts, benchmarks or exact judge parity are
-claimed. The repository doesn't currently contain a license. Anyone thinking of
+No testimonials, user counts, benchmarks or exact judge parity are
+claimed. The license is GPL-3.0. Anyone thinking of
 using cfast in a rated contest is told to check the current Codeforces rules.
 
 ## The running example

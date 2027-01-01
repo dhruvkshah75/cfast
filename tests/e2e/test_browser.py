@@ -5,7 +5,7 @@ import signal
 import time
 import unittest
 
-from cfast import __version__
+from cfast.browser.install import extension_version
 
 try:
     from tests.e2e.browser import Browser
@@ -31,7 +31,7 @@ class BrowserCase(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(cls.browser.quit)
         for _ in range(40):
-            if cls.browser.cfast("doctor")[1].count(f"connected, version {__version__}"):
+            if cls.browser.cfast("doctor")[1].count(f"connected, version {extension_version()}"):
                 break
             time.sleep(0.1)
 

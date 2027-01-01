@@ -3,20 +3,24 @@
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+import time
 
-from cfast import __version__, config
+from cfast import config
 from cfast.browser import client, install
-from cfast.errors import CfastError
-from cfast.runner import find_gnu_time
+from cfast.compiler import find_compiler
+from cfast.errors import CfastError, NotConnected
+from cfast.runner import find_time
 from cfast.terminal import bad, good, say
 
 ADD_EXTENSION = f"""
 Now add the extension (once):
   1. Open chrome://extensions in your browser
-  2. Turn on Developer mode
-  3. Click 'Load unpacked' and choose: {config.EXTENSION}
-Already added it? Click its reload button. Then run cfast setup again to check."""
+  2. Turn on Developer mode, and leave it on
+  3. Click 'Load unpacked', press {"Cmd+Shift+G" if sys.platform == "darwin" else "Ctrl+L"}, and paste this path:
+
+{config.EXTENSION}"""
+RELOAD = "press the reload button on the cfast card in chrome://extensions"
+WAIT = 120  # seconds for the user to add it; the extension itself retries every 30
 
 
 def setup(args):
@@ -26,13 +30,27 @@ def setup(args):
     say(f"Registered with: {', '.join(names)}")
     try:
         version = client.call("ping", 5)
-    except CfastError:
+    except NotConnected:
         say(ADD_EXTENSION)
-        return 0
+        if not sys.stdout.isatty():  # A script cannot click the button.
+            return 0
+        say("\nWaiting for it to connect. Press Ctrl+C to stop; you can run cfast setup again later.")
+        version = wait_for_extension()
     say(good("The cfast extension is connected."))
-    if version != __version__:
-        say("It is an older version: click its reload button in chrome://extensions.")
+    if version != install.extension_version():
+        say(f"It is an older version: {RELOAD}.")
     return 0
+
+
+def wait_for_extension():
+    deadline = time.monotonic() + WAIT
+    while True:
+        try:
+            return client.call("ping", 5)
+        except NotConnected:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(1)
 
 
 def browser_help():
@@ -63,24 +81,21 @@ def check_python():
 
 
 def check_compiler():
-    if shutil.which("g++") is None:
-        raise CfastError("g++ is missing; on Ubuntu/Debian: sudo apt install g++")
-    done = subprocess.run(["g++", "-std=c++20", "-fsyntax-only", "-x", "c++", "/dev/null"], capture_output=True)
+    compiler = find_compiler()
+    done = subprocess.run([compiler, "-std=c++20", "-fsyntax-only", "-x", "c++", "/dev/null"], capture_output=True)
     if done.returncode:
         raise CfastError("your g++ is too old for C++20; install version 10 or newer")
-    return subprocess.run(["g++", "-dumpfullversion"], capture_output=True, text=True).stdout.strip()
+    return subprocess.run([compiler, "-dumpfullversion"], capture_output=True, text=True).stdout.strip()
 
 
 def check_measuring():
-    return find_gnu_time()
+    return find_time()
 
 
 def check_command():
     found = shutil.which("cfast")
     if found is None:
-        raise CfastError('not on your PATH; add this to ~/.bashrc: export PATH="$HOME/.local/bin:$PATH"')
-    if Path(found).resolve() != config.ROOT / "bin/cfast":
-        raise CfastError(f"{found} belongs to another copy; run {config.ROOT}/install.sh")
+        raise CfastError("not on your PATH; run: uv tool update-shell (or: pipx ensurepath), then open a new terminal")
     return found
 
 
@@ -96,15 +111,15 @@ def check_browser():
 
 def check_extension():
     version = client.call("ping", 5)
-    if version != __version__:
-        raise CfastError("older than cfast itself; click its reload button in chrome://extensions")
+    if version != install.extension_version():
+        raise CfastError(f"not the version that came with cfast; {RELOAD}")
     return f"connected, version {version}"
 
 
 CHECKS = [
     ("Python", check_python),
     ("C++ compiler", check_compiler),
-    ("GNU time and prlimit", check_measuring),
+    ("time" if sys.platform == "darwin" else "GNU time and prlimit", check_measuring),
     ("cfast command", check_command),
     ("browser", check_browser),
     ("extension", check_extension),

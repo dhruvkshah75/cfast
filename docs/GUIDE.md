@@ -12,7 +12,7 @@ The details behind the [README](../README.md).
 - [Saved tests and cleanup](#saved-tests-and-cleanup)
 - [Submitting](#submitting)
 - [Other browsers](#other-browsers)
-- [Update or move cfast](#update-or-move-cfast)
+- [Update cfast](#update-cfast)
 - [How it works](#how-it-works)
 
 ## Results
@@ -33,7 +33,8 @@ at 64 KiB on screen.
 `cfast` exits with `0` if everything passed, `1` if not, and `2` for a mistyped
 command. Colors turn off with `--color never` or `NO_COLOR=1`.
 
-Your code is compiled with `g++ -std=c++20 -O2 -Wall -DLOCAL`. The first run
+Your code is compiled with `g++ -std=c++20 -O2 -Wall -DLOCAL`. On macOS that is
+Homebrew's `g++`, because Apple's is a different compiler. The first run
 prepares `<bits/stdc++.h>` to make later compiles faster. This takes a few
 seconds and about 125 MB in `~/.cf/cache`, which you can delete at any time.
 
@@ -52,6 +53,9 @@ cfast uses the problem's own limits, or 5 seconds and 256 MiB if it has none.
 - **Memory** is capped as address space, which can be stricter than Codeforces.
   If an allocation fails you may see `RE` with a note instead of `MLE`. Try a
   higher `--memory` if you think your program is fine.
+- **On macOS** there is no such cap. Memory is checked when the program ends, so
+  using too much is always `MLE`, but only the time limit stops a program that
+  keeps allocating.
 
 Your computer is not the Codeforces judge, so times will differ.
 
@@ -116,7 +120,7 @@ Use `--checker FILE` for a checker with another name.
 
 ## Your template
 
-`cfast new` copies `templates/solution.cpp`. To use your own, save it as
+`cfast new` copies `cfast/templates/solution.cpp`. To use your own, save it as
 `~/.cf/template.cpp`.
 
 The included template has a `dbg(x, y)` macro that prints values with their line
@@ -180,15 +184,21 @@ There you can test, but not submit, using
 2. Keep `cfast listen` running in a spare terminal.
 3. Press its green **+** on a problem, then run `cfast 1032D`.
 
-## Update or move cfast
+## Update cfast
 
 ```bash
-cd ~/dev/cfast && git pull && ./install.sh
+pipx upgrade cfast        # or: uv tool upgrade cfast
+cfast doctor
 ```
 
-Then press the reload button on the cfast card in `chrome://extensions`. Do the
-same if you move the folder. Older versions created a `.venv` folder here; it is
-no longer used and you can delete it.
+This updates the extension's folder too. If the extension changed, `cfast doctor`
+asks you to press the reload button on its card in `chrome://extensions`. If the
+card shows an error because the folder moved, for example after a Python upgrade,
+remove it and run `cfast setup` again.
+
+**Installed from a clone before version 1.2?** Delete `~/.local/bin/cfast`, remove
+the old cfast card in `chrome://extensions`, and follow the
+[new steps](../README.md#install). Your saved tests are kept.
 
 ## How it works
 
@@ -204,8 +214,8 @@ browser requires it.
 | `cfast/` | The Python package |
 | `cfast/commands/` | One file per command: `test`, `watch`, `stress`, `contest`, `submit`, ... |
 | `cfast/browser/` | The bridge between the command and the extension |
-| `extension/` | The browser extension |
-| `templates/` | Starting files for solutions, generators and slow solutions |
+| `cfast/extension/` | The browser extension |
+| `cfast/templates/` | Starting files for solutions, generators and slow solutions |
 | `tests/` | Tests for the command, and `tests/e2e/` for the whole chain in a real browser |
 | `tools/` | Scripts that draw the logo and record the README clip |
 | `website/` | The product website |
@@ -218,10 +228,25 @@ The most useful files to know:
 | `cfast/judge.py` | Compares outputs and decides the verdict |
 | `cfast/samples.py` | Decides where samples come from |
 | `cfast/store.py` | Saved samples and your own test cases |
-| `extension/page.js` | Reads the Codeforces pages. **If Codeforces changes its layout, fix it here** |
+| `cfast/extension/page.js` | Reads the Codeforces pages. **If Codeforces changes its layout, fix it here** |
 
 The bridge opens no network port. Its socket can be used only by your own user
 account, and only the cfast extension can start it.
+
+### Working on cfast
+
+```bash
+uv tool install --editable .     # the cfast command now runs this folder
+```
+
+After changing `cfast/extension/`, raise `version` in its `manifest.json`
+and press the reload button in `chrome://extensions`.
+
+To release, change `__version__` in `cfast/__init__.py`, merge, and push a tag with
+the same number, such as `v1.2.0`. The Release workflow tests it, publishes it to
+PyPI and creates a GitHub release. PyPI needs this once, under **Publishing**: a
+trusted publisher for owner `dhruvkshah75`, repository `cfast`, workflow
+`release.yml` and environment `pypi`.
 
 ### Tests
 

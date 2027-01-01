@@ -175,8 +175,8 @@ def main(argv=None):
         argv.insert(0, "run")  # `cfast 1032D` is short for `cfast run 1032D`.
     args = parser.parse_args(argv)
     try:
-        if sys.platform != "linux":
-            raise CfastError("cfast currently requires Linux for its resource limits")
+        if sys.platform not in ("linux", "darwin"):
+            raise CfastError("cfast needs Linux or macOS")
         return args.handler(args)
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)

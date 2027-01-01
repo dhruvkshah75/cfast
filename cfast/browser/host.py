@@ -86,3 +86,7 @@ class Host:
 def main():
     Host(sys.stdin.buffer, sys.stdout.buffer).run()
     os._exit(0)  # Do not wait for threads that are blocked on a socket.
+
+
+if __name__ == "__main__":
+    main()

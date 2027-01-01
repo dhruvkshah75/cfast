@@ -1,7 +1,12 @@
+import base64
+import contextlib
+import hashlib
 import http.client
+import io
 import json
 import os
 import signal
+import sys
 import threading
 import time
 import unittest
@@ -10,7 +15,10 @@ from unittest import mock
 
 from tests.support import ROOT, CfastCase, FakeBrowser, loaded, payload, save
 
-from cfast import __version__, config, listener, store
+from cfast import __version__, compiler, config, listener, runner, store
+from cfast.browser import install
+from cfast.commands import connect
+from cfast.errors import CfastError, NotConnected
 
 
 class Samples(CfastCase):
@@ -213,7 +221,7 @@ class Contest(CfastCase):
             self.check(0, "contest", "https://codeforces.com/contest/12", "--save",
                        has=["12A.cpp  Sum  (kept your file)", "12B1.cpp  Hard", "warning: 12B1", "1 of 2"])
         self.assertEqual((self.folder / "12/12A.cpp").read_text(), "mine")
-        self.assertEqual((self.folder / "12/12B1.cpp").read_text(), (ROOT / "templates/solution.cpp").read_text())
+        self.assertEqual((self.folder / "12/12B1.cpp").read_text(), (config.TEMPLATES / "solution.cpp").read_text())
         self.assertTrue(store.has_samples("12A"))
 
     def test_strange_names_from_the_page_are_refused(self):
@@ -276,26 +284,72 @@ class Files(CfastCase):
         self.check(0, "run", "2B.cpp", "--problem", "1a", has="problem 1A")
 
 
+class MacOS(CfastCase):
+    """The parts that differ there, checked on any system."""
+
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch.object(sys, "platform", "darwin")
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_newest_homebrew_compiler(self):
+        for name in ("g++", "g++-9", "g++-15", "g++-mp-16"):
+            (self.folder / name).touch()
+        with mock.patch.dict(os.environ, PATH=str(self.folder)):
+            self.assertEqual(compiler.find_compiler(), str(self.folder / "g++-15"))
+        with mock.patch.dict(os.environ, PATH="/nowhere"), self.assertRaisesRegex(CfastError, "brew install gcc"):
+            compiler.find_compiler()
+
+    def test_browser_folders(self):
+        folder = self.folder / "Library/Application Support/Microsoft Edge"
+        folder.mkdir(parents=True)
+        with mock.patch.dict(os.environ, HOME=str(self.folder)):
+            self.assertEqual(install.browsers(), {"Edge": folder / f"NativeMessagingHosts/{install.NAME}.json"})
+
+    def test_measurements(self):
+        for point in ".,":
+            usage = f"        0{point}52 real         0{point}50 user         0{point}01 sys\n" \
+                    "             2097152  maximum resident set size\n                   0  swaps\n"
+            seconds, memory = runner._read_macos(usage)
+            self.assertAlmostEqual(seconds, 0.51)
+            self.assertEqual(memory, 2)
+
+
 class Connection(CfastCase):
     def test_setup_and_doctor(self):
-        config_home = self.folder / "config"
+        config_home = self.folder / ".config"
         (config_home / "google-chrome").mkdir(parents=True)
+        (self.folder / "Library/Application Support/Google/Chrome").mkdir(parents=True)
         (self.folder / "bin").mkdir()
-        (self.folder / "bin/cfast").symlink_to(ROOT / "bin/cfast")
+        (self.folder / "bin/cfast").touch(0o755)
         path = f"{self.folder / 'bin'}:{os.environ['PATH']}"
-        with mock.patch.dict(os.environ, XDG_CONFIG_HOME=str(config_home), PATH=path):
+        with mock.patch.dict(os.environ, HOME=str(self.folder), XDG_CONFIG_HOME=str(config_home), PATH=path):
             self.check(1, "doctor", has="Chrome cannot start cfast yet; run: cfast setup")
-            self.check(0, "setup", has=["Registered with: Chrome", "Load unpacked", str(ROOT / "extension")])
+            self.check(0, "setup", has=["Registered with: Chrome", "Load unpacked", str(config.EXTENSION)])
             self.check(1, "doctor", has=["ok    browser: Chrome", "1 thing to fix"])
-            with FakeBrowser(lambda request: [{"ok": True, "data": __version__}]):
+            with FakeBrowser(lambda request: [{"ok": True, "data": install.extension_version()}]):
                 self.check(0, "setup", has="is connected")
                 self.check(0, "doctor", has="Everything works.")
             with FakeBrowser(lambda request: [{"ok": True, "data": "0.9"}]):
                 self.check(1, "doctor", has="reload button")
+                self.check(0, "setup", has="older version")
 
-    def test_versions_match(self):
-        manifest = json.loads((ROOT / "extension/manifest.json").read_text())
-        self.assertEqual(manifest["version"], __version__)
+    def test_setup_waits_for_the_extension(self):
+        class Terminal(io.StringIO):
+            def isatty(self):
+                return True
+        answers = [NotConnected(), NotConnected(), install.extension_version()]
+        with mock.patch.object(install, "register", return_value=["Chrome"]), \
+                mock.patch.object(connect.client, "call", side_effect=answers), \
+                mock.patch.object(connect.time, "sleep"), contextlib.redirect_stdout(Terminal()) as output:
+            self.assertEqual(connect.setup(None), 0)
+        self.assertIn("is connected.", output.getvalue())
+
+    def test_extension_id(self):
+        manifest = json.loads((config.EXTENSION / "manifest.json").read_text())
+        digest = hashlib.sha256(base64.b64decode(manifest["key"])).hexdigest()[:32]
+        self.assertEqual("".join(chr(ord("a") + int(digit, 16)) for digit in digest), install.EXTENSION_ID)
 
     def test_companion_import(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), listener.Handler)

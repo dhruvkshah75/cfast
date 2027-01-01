@@ -13,10 +13,10 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from cfast.config import EXTENSION
 from tests.e2e.mock_codeforces import Site
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-EXTENSION = ROOT / "extension"
 
 
 class Browser:
@@ -24,9 +24,10 @@ class Browser:
         self.home = Path(tempfile.mkdtemp(prefix="cfast-e2e-"))
         self.solutions = self.home / "solutions"
         self.solutions.mkdir()
-        profile = self.home / ".config/chromium"
+        profile = self.home / ("Library/Application Support/Chromium" if sys.platform == "darwin" else ".config/chromium")
         profile.mkdir(parents=True)
-        self.env = {**os.environ, "HOME": str(self.home), "CFAST_HOME": str(self.home / ".cf")}
+        self.env = {**os.environ, "HOME": str(self.home), "CFAST_HOME": str(self.home / ".cf"),
+                    "PYTHONPATH": str(ROOT)}
         self.env.pop("XDG_CONFIG_HOME", None)
         if display:
             self.env["DISPLAY"] = display
@@ -53,7 +54,7 @@ class Browser:
 
     def start(self, *args):
         """Start cfast without waiting for it."""
-        return subprocess.Popen([sys.executable, str(ROOT / "bin/cfast"), *args], cwd=self.solutions, env=self.env,
+        return subprocess.Popen([sys.executable, "-m", "cfast", *args], cwd=self.solutions, env=self.env,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def cfast(self, *args):
